@@ -1,0 +1,33 @@
+name: Release-Nachweis
+description: Lückenbericht oder Release-Nachweis (sdlc-evidence/v1). Braucht actions/checkout mit fetch-depth 0.
+inputs:
+  command: { description: gaps oder release, default: gaps }
+  from: { description: Stand des vorigen Releases, required: false }
+  since: { description: nur Änderungen ab diesem Datum, required: false }
+  fail-on-gaps: { description: Job bei Lücken abbrechen, default: "false" }
+  release-id: { description: Name des Releases (bei release), required: false }
+  environment: { description: "simulated, staging oder production (bei release)", required: false }
+  sbom: { description: CycloneDX- oder SPDX-JSON, required: false }
+  db: { description: "SQLite-Datei; zwischen Läufen selbst aufbewahren, sonst keine Kette", required: false }
+  token: { description: liest Pull Requests und Reviews, default: "${{ github.token }}" }
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        NACHWEIS_COMMAND: ${{ inputs.command }}
+        NACHWEIS_FROM: ${{ inputs.from }}
+        NACHWEIS_SINCE: ${{ inputs.since }}
+        NACHWEIS_FAIL_ON_GAPS: ${{ inputs.fail-on-gaps }}
+        NACHWEIS_RELEASE_ID: ${{ inputs.release-id }}
+        NACHWEIS_ENVIRONMENT: ${{ inputs.environment }}
+        NACHWEIS_SBOM: ${{ inputs.sbom }}
+        NACHWEIS_DB: ${{ inputs.db }}
+      run: bash "$GITHUB_ACTION_PATH/ci/run.sh"
+    - if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: nachweis
+        path: nachweis-out
+        if-no-files-found: ignore

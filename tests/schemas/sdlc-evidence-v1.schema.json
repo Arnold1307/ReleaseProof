@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdlc-evidence-v1.schema.json",
+  "title": "sdlc-evidence/v1 (Nachweis pro Release)",
+  "description": "Nachweis zu einem Release (WS-06). Enthält nur Hashes und Metadaten, keine Prompt- oder Quellcodeinhalte (A-7). Jede fehlende Station steht in gaps; status ist 'complete' genau dann, wenn gaps leer ist. integrity.hash ist die SHA-256-Summe über das kanonische JSON ohne das Feld integrity.hash: json.dumps(doc, sort_keys=True, separators=(',', ':'), ensure_ascii=False) in UTF-8. integrity.previous_hash verkettet mit dem vorigen Release-Nachweis (null beim ersten).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "status", "release", "specs", "changes", "ai_usage", "knowledge", "gaps", "integrity"],
+  "properties": {
+    "schema_version": { "const": "sdlc-evidence/v1" },
+    "status": { "enum": ["complete", "with_gaps"] },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "built_at", "built_by", "environment", "commit_range", "revision"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "built_at": { "$ref": "#/$defs/timestamp" },
+        "built_by": { "type": "string", "minLength": 1 },
+        "environment": { "enum": ["simulated", "staging", "production"] },
+        "commit_range": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "to"],
+          "properties": {
+            "from": { "type": "string", "minLength": 1 },
+            "to": { "type": "string", "minLength": 1 }
+          }
+        },
+        "revision": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "specs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "version", "checksum", "approvals", "criteria"],
+        "properties": {
+          "ref": { "type": "string", "minLength": 1 },
+          "version": { "type": "integer", "minimum": 1 },
+          "checksum": { "$ref": "#/$defs/sha256" },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["gate", "by", "at"],
+              "properties": {
+                "gate": { "const": 1 },
+                "by": { "type": "string", "minLength": 1 },
+                "at": { "$ref": "#/$defs/timestamp" }
+              }
+            }
+          },
+          "criteria": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "text", "evidence"],
+              "properties": {
+                "id": { "$ref": "#/$defs/criterion_id" },
+                "text": { "type": "string", "minLength": 1 },
+                "evidence": {
+                  "type": "array",
+                  "items": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["task_ref", "spec_refs", "commits", "merge", "review_report", "review_feedback"],
+        "properties": {
+          "task_ref": { "type": "string", "minLength": 1 },
+          "spec_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "commits": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "merge": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["commit", "human_approval"],
+            "properties": {
+              "commit": { "type": "string", "minLength": 1 },
+              "human_approval": {
+                "oneOf": [
+                  { "type": "null" },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["by", "at"],
+                    "properties": {
+                      "by": { "type": "string", "minLength": 1 },
+                      "at": { "$ref": "#/$defs/timestamp" }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "review_report": {
+            "oneOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["hash", "findings", "criterion_coverage"],
+                "properties": {
+                  "hash": { "$ref": "#/$defs/sha256" },
+                  "findings": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["critical", "high", "medium", "low"],
+                    "properties": {
+                      "critical": { "type": "integer", "minimum": 0 },
+                      "high": { "type": "integer", "minimum": 0 },
+                      "medium": { "type": "integer", "minimum": 0 },
+                      "low": { "type": "integer", "minimum": 0 }
+                    }
+                  },
+                  "criterion_coverage": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["criterion_id", "status"],
+                      "properties": {
+                        "criterion_id": { "$ref": "#/$defs/criterion_id" },
+                        "status": { "enum": ["covered", "not_covered"] }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "review_feedback": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "decision", "by"],
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "decision": { "enum": ["accepted", "rejected"] },
+                "by": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ai_usage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["event_id", "spec_ref", "task_ref", "service", "model", "model_version", "data_class", "cost_eur", "occurred_at"],
+        "properties": {
+          "event_id": { "$ref": "#/$defs/uuid" },
+          "spec_ref": { "type": "string", "minLength": 1 },
+          "task_ref": { "type": ["string", "null"] },
+          "service": { "type": "string", "minLength": 1 },
+          "model": { "type": "string", "minLength": 1 },
+          "model_version": { "type": "string", "minLength": 1 },
+          "data_class": { "type": "string", "minLength": 1 },
+          "cost_eur": { "type": "number", "minimum": 0 },
+          "occurred_at": { "$ref": "#/$defs/timestamp" }
+        }
+      }
+    },
+    "knowledge": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["page", "revision"],
+        "properties": {
+          "page": { "type": "string", "minLength": 1 },
+          "revision": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "subject", "reason"],
+        "properties": {
+          "code": {
+            "enum": [
+              "MERGE_WITHOUT_REVIEW_REPORT",
+              "MERGE_WITHOUT_HUMAN_APPROVAL",
+              "CRITERION_WITHOUT_EVIDENCE",
+              "SPEC_WITHOUT_APPROVAL",
+              "E2E_NOT_PASSED",
+              "THREAT_MODEL_MISSING",
+              "DESIGN_NOT_APPROVED",
+              "PROVENANCE_MISSING",
+              "SECURITY_GATE_FAILED",
+              "EXCEPTION_EXPIRED",
+              "DEPLOYED_WITHOUT_GATE3"
+            ]
+          },
+          "subject": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hash_algorithm", "hash", "previous_hash"],
+      "properties": {
+        "hash_algorithm": { "const": "sha256" },
+        "hash": { "$ref": "#/$defs/sha256" },
+        "previous_hash": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/sha256" }
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "complete" } }, "required": ["status"] },
+      "then": { "properties": { "gaps": { "maxItems": 0 } } }
+    },
+    {
+      "if": { "properties": { "status": { "const": "with_gaps" } }, "required": ["status"] },
+      "then": { "properties": { "gaps": { "minItems": 1 } } }
+    }
+  ],
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "criterion_id": { "type": "string", "pattern": "^AK-[0-9]+$" },
+    "uuid": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "timestamp": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$" }
+  }
+}
