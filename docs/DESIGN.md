@@ -1,4 +1,4 @@
-# Entwurf (13.12.2026)
+# Entwurf (14.12.2026)
 
 ## Zweck
 Für jedes Release belegen: welche Anforderung, wer freigegeben hat, welche KI, was es gekostet hat.
@@ -9,7 +9,8 @@ Einstieg ist der Lückenbericht über ein bestehendes Repo, ohne dass das Team e
 - Auslieferung als GitHub Action und GitLab-Job.
 - Ausgabeformat ist `sdlc-evidence/v1` (sdlc-contracts 2.2.0), unverändert. Was das Schema nicht
   kennt (KI-Herkunft, Anforderungsbezug je Änderung), steht in `annex.json`.
-- Kein Code aus company-mcp (Rechte ungeklärt).
+- Eigenständiges Python-Paket ohne Code-Übernahme aus company-mcp.
+- Privates Repo `Arnold1307/nachweis` mit GitHub-Actions-CI (`.github/workflows/ci.yml`: `pytest`, `demo/run_demo.py` und `action-smoke` mit `pull-requests: read`).
 
 ## Regeln, die nicht aufgeweicht werden
 - Fehlende Information heißt "unbekannt" oder Lücke, nie "in Ordnung".

@@ -1,4 +1,4 @@
-# Positionierung (Stand 13.12.2026, Hypothese)
+# Positionierung (Stand 14.12.2026, Hypothese)
 
 ## USP
 
@@ -22,7 +22,7 @@ Zulieferern der Finanzbranche.
 | Problem | Nutzen | Beleg heute | Offen | Austauschbar? |
 |---|---|---|---|---|
 | Auditfragen kosten Tage des Suchens | Eine Auditfrage pro Release mit einem Bericht beantworten | Demo (`demo/run_demo.py`), ein Lauf über zwei echte Produktions-Deploys | Zeitersparnis: kein Messwert | Kosli könnte das auch sagen; der Unterschied ist Anforderung plus Person |
-| KI-Code rutscht ungeprüft durch | Änderungen ohne Anforderung oder Freigabe sofort sehen | Echter Lauf: 13 von 13 Änderungen ohne beides; Freigabe-Erkennung an öffentlichen Pull Requests geprüft, auch veraltete Freigaben | Kein Lauf in einem Team, das Anforderungen und Reviews nutzt | GitLab teilweise, aber nicht über Werkzeuge hinweg |
+| KI-Code rutscht ungeprüft durch | Änderungen ohne Anforderung oder Freigabe sofort sehen | Echter Lauf: 13 von 13 Änderungen ohne beides; Freigabe-Erkennung an öffentlichen Pull Requests geprüft, auch veraltete Freigaben; GitHub Action läuft in eigener CI (`Arnold1307/nachweis`) | Kein Lauf in einem Team, das Anforderungen und Reviews nutzt | GitLab teilweise, aber nicht über Werkzeuge hinweg |
 | KI-Kosten sind eine Sammelrechnung | Token und Listenpreis je Release sehen, auch ohne Gateway | Echtes Release: rund 9 USD Listenpreis aus lokalen Claude-Code-Protokollen | Nicht die Abo-Rechnung; Zuordnung nur über Zeitfenster; nur Claude Code | Gateway-Anbieter nur für Verkehr über ihr Gateway |
 
 **Kein Problem gelöst, deshalb nicht Teil des Angebots:** Wiki, Chat, Kanban, Lerneinheiten.
