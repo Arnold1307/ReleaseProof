@@ -1,7 +1,7 @@
 # nachweis (Arbeitsname)
 
 Für jedes Release belegen: welche Anforderung, wer freigegeben hat, welche KI, was es gekostet hat.
-Stand: früher Prototyp. Noch kein Kunde, kein Lauf in einer Pipeline.
+Stand: früher Prototyp (14.12.2026). Privates Repo `Arnold1307/nachweis` mit grüner GitHub-Actions-CI (42 Tests, Demo und Action-Smoketest); noch kein externer Pilot.
 
 Positionierung und offene Belege: [docs/POSITIONIERUNG.md](docs/POSITIONIERUNG.md). Vorführung mit
 erfundenen Daten: `python demo/run_demo.py`.
@@ -33,6 +33,25 @@ Exit-Codes: 0 in Ordnung, 1 Befund (Lücken mit `--fail-on-gaps`, veränderter N
 | Kosten | `--costs` (JSON wie `ai_usage` in `sdlc-evidence/v1`), z. B. aus einem Gateway |
 | Token ohne Gateway | Claude-Code-Protokolle (`--usage` oder `--claude-logs`), Preise aus `--prices` |
 | Komponenten | CycloneDX oder SPDX (`--sbom`), erzeugt z. B. mit syft |
+
+## GitHub Action
+
+Minimaler Workflow-Aufruf (für PR- und Review-Abfragen über `github.token` ist `pull-requests: read` nötig):
+
+```yaml
+permissions:
+  contents: read
+  pull-requests: read
+
+steps:
+  - uses: actions/checkout@v7
+    with:
+      fetch-depth: 0
+  - uses: Arnold1307/nachweis@main
+    with:
+      command: gaps
+      fail-on-gaps: "false"
+```
 
 ## Grenzen
 
