@@ -36,3 +36,10 @@ Weitere Einschränkungen stehen im [README](README.md#grenzen).
 [README](README.md) · [Architekturbild](docs/overview.svg) ·
 [Entwurf](docs/DESIGN.md) · [Positionierung und offene Belege](docs/POSITIONIERUNG.md) ·
 [Action-Konfiguration](action.yml)
+
+## Lokale Demo
+
+`python demo/run_demo.py` erzeugt synthetische Nachweise und ein isoliertes
+Demo-Repository; Anmeldung ist nicht vorgesehen. Die Daten und das
+Wiederholungsverhalten sind unter [docs/local-demo.md](docs/local-demo.md)
+beschrieben.
