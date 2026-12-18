@@ -1,5 +1,10 @@
 # nachweis (Arbeitsname)
 
+**Lokale Demo:** Es gibt keine Nutzerkonten oder Login-UI.
+`python demo/run_demo.py` erzeugt synthetische Nachweise und ein eigenes
+Demo-Repository unter `out/demo`; die Demo nutzt keine echten Projektdaten und
+ist nicht als authentifizierter UI-Screenshot dokumentiert.
+
 ![Datenquellen und Nachweisfluss](docs/overview.svg)
 
 **Einstieg:** [Einführung](INTRODUCTION.md) · [Architekturbild](docs/overview.svg) · [Entwurf](docs/DESIGN.md) · [Positionierung](docs/POSITIONIERUNG.md)
