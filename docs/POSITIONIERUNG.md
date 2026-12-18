@@ -1,5 +1,9 @@
 # Positionierung (Stand 14.12.2026, Hypothese)
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](overview.svg)
+
 ## USP
 
 > Für jedes Release belegen: welche Anforderung, wer freigegeben hat, welche KI, was es gekostet hat.

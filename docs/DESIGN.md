@@ -1,5 +1,9 @@
 # Entwurf (14.12.2026)
 
+## Dokumentation
+
+[README](../README.md) · [Einführung](../INTRODUCTION.md) · [Architekturbild](overview.svg)
+
 ## Zweck
 Für jedes Release belegen: welche Anforderung, wer freigegeben hat, welche KI, was es gekostet hat.
 Einstieg ist der Lückenbericht über ein bestehendes Repo, ohne dass das Team etwas umstellt.

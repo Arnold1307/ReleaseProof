@@ -1,5 +1,9 @@
 # nachweis (Arbeitsname)
 
+![Datenquellen und Nachweisfluss](docs/overview.svg)
+
+**Einstieg:** [Einführung](INTRODUCTION.md) · [Architekturbild](docs/overview.svg) · [Entwurf](docs/DESIGN.md) · [Positionierung](docs/POSITIONIERUNG.md)
+
 Für jedes Release belegen: welche Anforderung, wer freigegeben hat, welche KI, was es gekostet hat.
 Stand: früher Prototyp (14.12.2026). Privates Repo `Arnold1307/nachweis` mit grüner GitHub-Actions-CI (42 Tests, Demo und Action-Smoketest); noch kein externer Pilot.
 
