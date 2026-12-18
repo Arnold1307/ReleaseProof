@@ -3,7 +3,7 @@
 **Lokale Demo:** Es gibt keine Nutzerkonten oder Login-UI.
 `python demo/run_demo.py` erzeugt synthetische Nachweise und ein eigenes
 Demo-Repository unter `out/demo`; die Demo nutzt keine echten Projektdaten und
-ist nicht als authentifizierter UI-Screenshot dokumentiert.
+ist nicht als authentifizierter UI-Screenshot dokumentiert. [Details](docs/local-demo.md).
 
 ![Datenquellen und Nachweisfluss](docs/overview.svg)
 
