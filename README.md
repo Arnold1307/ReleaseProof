@@ -83,3 +83,9 @@ steps:
 ```bash
 python -m venv .venv && .venv/bin/pip install -e ".[test]" && .venv/bin/pytest
 ```
+
+## Engineering-Leitfaden und Agenten
+
+- [Engineering- und Spezifikationsleitfaden](docs/engineering-guide.md)
+- [Agent-Anweisungen](AGENTS.md)
+- [Skills](.agents/skills/) und [Agents](.agents/agents/)
