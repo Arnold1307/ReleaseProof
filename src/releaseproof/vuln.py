@@ -7,7 +7,7 @@ import re
 import urllib.parse
 from dataclasses import dataclass
 
-from nachweis.sbom import Component
+from releaseproof.sbom import Component
 
 _PURL_TYPES = {"Maven": "maven", "npm": "npm", "PyPI": "pypi", "Pub": "pub", "Go": "golang",
                "NuGet": "nuget", "crates.io": "cargo"}

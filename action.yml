@@ -1,4 +1,4 @@
-name: Release-Nachweis
+name: ReleaseProof
 description: Lückenbericht oder Release-Nachweis (sdlc-evidence/v1). Braucht actions/checkout mit fetch-depth 0.
 inputs:
   command: { description: gaps oder release, default: gaps }
@@ -16,18 +16,18 @@ runs:
     - shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.token }}
-        NACHWEIS_COMMAND: ${{ inputs.command }}
-        NACHWEIS_FROM: ${{ inputs.from }}
-        NACHWEIS_SINCE: ${{ inputs.since }}
-        NACHWEIS_FAIL_ON_GAPS: ${{ inputs.fail-on-gaps }}
-        NACHWEIS_RELEASE_ID: ${{ inputs.release-id }}
-        NACHWEIS_ENVIRONMENT: ${{ inputs.environment }}
-        NACHWEIS_SBOM: ${{ inputs.sbom }}
-        NACHWEIS_DB: ${{ inputs.db }}
+        RELEASEPROOF_COMMAND: ${{ inputs.command }}
+        RELEASEPROOF_FROM: ${{ inputs.from }}
+        RELEASEPROOF_SINCE: ${{ inputs.since }}
+        RELEASEPROOF_FAIL_ON_GAPS: ${{ inputs.fail-on-gaps }}
+        RELEASEPROOF_RELEASE_ID: ${{ inputs.release-id }}
+        RELEASEPROOF_ENVIRONMENT: ${{ inputs.environment }}
+        RELEASEPROOF_SBOM: ${{ inputs.sbom }}
+        RELEASEPROOF_DB: ${{ inputs.db }}
       run: bash "$GITHUB_ACTION_PATH/ci/run.sh"
     - if: always()
       uses: actions/upload-artifact@v7
       with:
-        name: nachweis
-        path: nachweis-out
+        name: releaseproof
+        path: releaseproof-out
         if-no-files-found: ignore

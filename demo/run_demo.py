@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from nachweis import cli  # noqa: E402
+from releaseproof import cli  # noqa: E402
 
 SPEC = """---
 format: factory-spec/v1
@@ -90,13 +90,13 @@ def run(target: Path) -> Path:
     advisory = write(target / "advisory.json", {"id": "BEISPIEL-1", "affected": [
         {"package": {"ecosystem": "Maven", "name": "org.apache.logging.log4j:log4j-core"},
          "ranges": [{"type": "ECOSYSTEM", "events": [{"introduced": "2.0.0"}, {"fixed": "2.15.0"}]}]}]})
-    bundle = target / "nachweis-v1.1.0"
+    bundle = target / "releaseproof-v1.1.0"
 
     print("--- 1. Nachweis für v1.1.0")
     cli.main(["release", "--repo", str(repo), "--id", "v1.1.0", "--from", "v1.0.0", "--env", "staging",
               "--trust-trailers", "--approvals", str(approvals), "--sbom", str(bom), "--usage", str(used),
               "--prices", str(ROOT / "prices" / "claude-2026-12-13.json"), "--built-by", "demo",
-              "--db", str(target / "nachweis.db"), "--out", str(bundle)])
+              "--db", str(target / "releaseproof.db"), "--out", str(bundle)])
     print("--- 2. Prüfen")
     cli.main(["verify", str(bundle)])
     print("--- 3. Jemand löscht die Lücken aus dem Nachweis")
@@ -107,7 +107,7 @@ def run(target: Path) -> Path:
     write(tampered / "evidence.json", document)
     cli.main(["verify", str(tampered)])
     print("--- 4. Neue Schwachstelle: welche Releases sind betroffen?")
-    cli.main(["affected", "--db", str(target / "nachweis.db"), "--osv", str(advisory)])
+    cli.main(["affected", "--db", str(target / "releaseproof.db"), "--osv", str(advisory)])
     print(f"--- Bericht: {bundle / 'report.pdf'}")
     return bundle
 

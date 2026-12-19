@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from nachweis.gitrepo import Change, Git
+from releaseproof.gitrepo import Change, Git
 
 
 @dataclass(frozen=True)

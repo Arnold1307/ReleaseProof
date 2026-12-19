@@ -1,4 +1,4 @@
-# nachweis (Arbeitsname)
+# ReleaseProof
 
 **Lokale Demo:** Es gibt keine Nutzerkonten oder Login-UI.
 `python demo/run_demo.py` erzeugt synthetische Nachweise und ein eigenes
@@ -10,24 +10,25 @@ ist nicht als authentifizierter UI-Screenshot dokumentiert. [Details](docs/local
 **Einstieg:** [Einführung](INTRODUCTION.md) · [Architekturbild](docs/overview.svg) · [Entwurf](docs/DESIGN.md) · [Positionierung](docs/POSITIONIERUNG.md)
 
 Für jedes Release belegen: welche Anforderung, wer freigegeben hat, welche KI, was es gekostet hat.
-Stand: früher Prototyp (14.12.2026). Privates Repo `Arnold1307/nachweis` mit grüner GitHub-Actions-CI (42 Tests, Demo und Action-Smoketest); noch kein externer Pilot.
+Stand: früher Prototyp. Privates Repo `Arnold1307/ReleaseProof`; die lokale Suite besteht aus 43 Tests (19.12.2026). Der letzte dokumentierte CI-Lauf unter dem früheren Repository-Namen war grün; noch kein externer Pilot.
 
 Positionierung und offene Belege: [docs/POSITIONIERUNG.md](docs/POSITIONIERUNG.md). Vorführung mit
 erfundenen Daten: `python demo/run_demo.py`.
 
 ```bash
 pip install .
-nachweis gaps --repo . --since 2026-12-01 --out out --forge github --slug owner/name   # GITHUB_TOKEN
-nachweis release --id v1.2.0 --from v1.1.0 --env production --sbom bom.json --sign key --out nachweis/v1.2.0
-nachweis verify nachweis/v1.2.0 --allowed-signers signers --identity ci@example.com
-nachweis affected --osv advisory.json
+releaseproof gaps --repo . --since 2026-12-01 --out out --forge github --slug owner/name   # GITHUB_TOKEN
+releaseproof release --id v1.2.0 --from v1.1.0 --env production --sbom bom.json --sign key --out releaseproof/v1.2.0
+releaseproof verify releaseproof/v1.2.0 --allowed-signers signers --identity ci@example.com
+releaseproof affected --osv advisory.json
 
 # Token-Verbrauch: auf dem Entwicklerrechner exportieren, beim Release einrechnen
-nachweis usage --repo . --from v1.1.0 --out usage-anna.json
-nachweis release ... --usage usage-anna.json --usage usage-ben.json --prices prices/claude-2026-12-13.json
+releaseproof usage --repo . --from v1.1.0 --out usage-anna.json
+releaseproof release ... --usage usage-anna.json --usage usage-ben.json --prices prices/claude-2026-12-13.json
 ```
 
 Exit-Codes: 0 in Ordnung, 1 Befund (Lücken mit `--fail-on-gaps`, veränderter Nachweis, betroffenes Release), 2 Fehler.
+Eine vorhandene Datenbank unter `.nachweis/nachweis.db` wird weiterverwendet, damit die Release-Kette beim Umstieg erhalten bleibt. Neue Datenbanken liegen unter `.releaseproof/releaseproof.db`.
 
 ## Woher die Angaben kommen
 
@@ -56,7 +57,7 @@ steps:
   - uses: actions/checkout@v7
     with:
       fetch-depth: 0
-  - uses: Arnold1307/nachweis@main
+  - uses: Arnold1307/ReleaseProof@main
     with:
       command: gaps
       fail-on-gaps: "false"

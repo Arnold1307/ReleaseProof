@@ -5,8 +5,8 @@ from pathlib import Path
 
 from helpers import Repo
 
-from nachweis import provenance, requirements
-from nachweis.gitrepo import Git
+from releaseproof import provenance, requirements
+from releaseproof.gitrepo import Git
 
 FACTORY_SPEC = (Path(__file__).parent / "schemas" / "factory-spec-example.md").read_text(encoding="utf-8")
 

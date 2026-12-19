@@ -9,7 +9,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from nachweis.requirements import Approval
+from releaseproof.requirements import Approval
 
 __all__ = ["Approval", "ForgeError", "GitHub", "GitLab"]
 
@@ -39,7 +39,7 @@ def _paged(fetch, url: str, headers: dict) -> list:
 class GitHub:
     def __init__(self, repository: str, token: str, api: str = "https://api.github.com", fetch=_http):
         self.base = f"{api}/repos/{repository}"
-        self.headers = {"Accept": "application/vnd.github+json", "User-Agent": "nachweis",
+        self.headers = {"Accept": "application/vnd.github+json", "User-Agent": "ReleaseProof",
                         "Authorization": f"Bearer {token}"}
         self.fetch = fetch
 
@@ -63,7 +63,7 @@ class GitHub:
 class GitLab:
     def __init__(self, project: str, token: str, api: str = "https://gitlab.com/api/v4", fetch=_http):
         self.base = f"{api}/projects/{urllib.parse.quote(project, safe='')}"
-        self.headers = {"PRIVATE-TOKEN": token, "User-Agent": "nachweis"}
+        self.headers = {"PRIVATE-TOKEN": token, "User-Agent": "ReleaseProof"}
         self.fetch = fetch
 
     def approval(self, sha: str) -> Approval | None:

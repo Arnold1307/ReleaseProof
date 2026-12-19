@@ -1,4 +1,4 @@
-# nachweis: lokale Demo
+# ReleaseProof: lokale Demo
 
 Architektur, Nachweisgrenzen und Änderungsregeln: [Engineering-Leitfaden](engineering-guide.md).
 

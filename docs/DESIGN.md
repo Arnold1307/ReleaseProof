@@ -14,7 +14,7 @@ Einstieg ist der Lückenbericht über ein bestehendes Repo, ohne dass das Team e
 - Ausgabeformat ist `sdlc-evidence/v1` (sdlc-contracts 2.2.0), unverändert. Was das Schema nicht
   kennt (KI-Herkunft, Anforderungsbezug je Änderung), steht in `annex.json`.
 - Eigenständiges Python-Paket ohne Code-Übernahme aus company-mcp.
-- Privates Repo `Arnold1307/nachweis` mit GitHub-Actions-CI (`.github/workflows/ci.yml`: `pytest`, `demo/run_demo.py` und `action-smoke` mit `pull-requests: read`).
+- Privates Repo `Arnold1307/ReleaseProof` mit GitHub-Actions-CI (`.github/workflows/ci.yml`: `pytest`, `demo/run_demo.py` und `action-smoke` mit `pull-requests: read`).
 
 ## Regeln, die nicht aufgeweicht werden
 - Fehlende Information heißt "unbekannt" oder Lücke, nie "in Ordnung".

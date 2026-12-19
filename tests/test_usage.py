@@ -5,7 +5,7 @@ import json
 import pytest
 from helpers import Repo
 
-from nachweis import cli, usage
+from releaseproof import cli, usage
 
 PRICES = {"currency": "USD", "source": "Test", "models": {
     "claude-opus-5-5": {"input": 4, "output": 20, "cache_write_5m": 5, "cache_write_1h": 8, "cache_read": 0.2},

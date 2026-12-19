@@ -5,7 +5,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from nachweis.sbom import Component
+from releaseproof.sbom import Component
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS releases(

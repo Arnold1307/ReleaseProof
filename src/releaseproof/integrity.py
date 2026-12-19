@@ -5,9 +5,10 @@ import json
 import subprocess
 from pathlib import Path
 
-from nachweis.evidence import canonical_hash
+from releaseproof.evidence import canonical_hash
 
 SUMS = "SHA256SUMS"
+# Keep the legacy signing namespace stable so existing bundles remain verifiable.
 NAMESPACE = "nachweis"
 
 

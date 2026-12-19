@@ -6,13 +6,19 @@ import os
 import sys
 from pathlib import Path
 
-from nachweis import evidence, forge, integrity, report, requirements, sbom, usage, vuln
-from nachweis.gitrepo import Git, GitError
-from nachweis.store import Store
+from releaseproof import evidence, forge, integrity, report, requirements, sbom, usage, vuln
+from releaseproof.gitrepo import Git, GitError
+from releaseproof.store import Store
+
+
+def _default_database() -> Path:
+    current = Path(".releaseproof/releaseproof.db")
+    legacy = Path(".nachweis/nachweis.db")
+    return legacy if legacy.is_file() and not current.exists() else current
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="nachweis", description=__doc__)
+    parser = argparse.ArgumentParser(prog="releaseproof", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
 
     shared = argparse.ArgumentParser(add_help=False)
@@ -32,7 +38,7 @@ def _parser() -> argparse.ArgumentParser:
     shared.add_argument("--costs", type=Path, help="JSON-Liste der KI-Nutzung mit Kosten")
     shared.add_argument("--traces", type=Path, help="Agent-Trace-Datei oder -Ordner")
     shared.add_argument("--usage", type=Path, action="append", default=[],
-                        help="Export aus 'nachweis usage', mehrfach für mehrere Entwickler")
+                        help="Export aus 'releaseproof usage', mehrfach für mehrere Entwickler")
     shared.add_argument("--claude-logs", type=Path, help="Claude-Code-Protokolle direkt lesen (~/.claude/projects)")
     shared.add_argument("--also", type=Path, action="append", default=[],
                         help="weiterer Arbeitsordner, z. B. ein entfernter Worktree")
@@ -47,7 +53,7 @@ def _parser() -> argparse.ArgumentParser:
     release.add_argument("--id", required=True)
     release.add_argument("--env", required=True, choices=["simulated", "staging", "production"])
     release.add_argument("--sbom", type=Path)
-    release.add_argument("--db", default=Path(".nachweis/nachweis.db"), type=Path)
+    release.add_argument("--db", default=_default_database(), type=Path)
     release.add_argument("--sign", type=Path, help="privater SSH-Schlüssel")
 
     export = commands.add_parser("usage", help="Token-Verbrauch auf diesem Rechner exportieren (ohne Inhalte)")
@@ -65,7 +71,7 @@ def _parser() -> argparse.ArgumentParser:
     verify.add_argument("--identity")
 
     affected = commands.add_parser("affected", help="Welche Releases trifft eine Schwachstelle?")
-    affected.add_argument("--db", default=Path(".nachweis/nachweis.db"), type=Path)
+    affected.add_argument("--db", default=_default_database(), type=Path)
     affected.add_argument("--osv", required=True, type=Path, help="Advisory im OSV-Format")
     return parser
 

@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "nachweis"
+name = "releaseproof"
 version = "0.1.0"
-description = "Release-Nachweis: Anforderung, Freigabe, KI-Herkunft und Kosten je Release"
+description = "Release evidence: requirements, approvals, AI provenance, and costs"
 requires-python = ">=3.11"
 dependencies = []
 
@@ -13,7 +13,7 @@ dependencies = []
 test = ["pytest", "jsonschema"]
 
 [project.scripts]
-nachweis = "nachweis.cli:main"
+releaseproof = "releaseproof.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

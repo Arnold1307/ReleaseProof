@@ -1,6 +1,6 @@
 # Agent instructions
 
-Read [the engineering guide](docs/engineering-guide.md), [README](README.md), [Introduction](INTRODUCTION.md), [DESIGN](docs/DESIGN.md), and the affected source/tests before changing nachweis.
+Read [the engineering guide](docs/engineering-guide.md), [README](README.md), [Introduction](INTRODUCTION.md), [DESIGN](docs/DESIGN.md), and the affected source/tests before changing ReleaseProof.
 
 - Evidence must retain provenance and limitations; do not imply that a metric proves quality or security.
 - Keep CLI, GitHub Action, output schema, tests, and docs consistent.

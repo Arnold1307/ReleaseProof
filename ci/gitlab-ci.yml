@@ -1,14 +1,14 @@
 # Per `include:` oder Kopie einbinden. Variablen im Projekt setzen:
-#   NACHWEIS_URL  Git-URL dieses Werkzeugs
+#   RELEASEPROOF_URL  Git-URL dieses Werkzeugs
 #   GITLAB_TOKEN  Projekt-Token mit read_api (CI_JOB_TOKEN darf Freigaben nicht lesen), maskiert
-nachweis:
+releaseproof:
   image: python:3.13
   variables:
     GIT_DEPTH: "0"
   script:
-    - pip install --quiet "git+${NACHWEIS_URL}"
+    - pip install --quiet "git+${RELEASEPROOF_URL}"
     - git fetch --quiet origin '+refs/notes/ai:refs/notes/ai' || true
-    - nachweis gaps --out nachweis-out --forge gitlab --slug "$CI_PROJECT_PATH" --api-url "$CI_API_V4_URL"
+    - releaseproof gaps --out releaseproof-out --forge gitlab --slug "$CI_PROJECT_PATH" --api-url "$CI_API_V4_URL"
   artifacts:
     when: always
-    paths: [nachweis-out]
+    paths: [releaseproof-out]
