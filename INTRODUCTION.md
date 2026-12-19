@@ -1,8 +1,8 @@
-# Einstieg in nachweis
+# Einstieg in ReleaseProof
 
-`nachweis` ist ein frühes Python-CLI und eine GitHub Action für Lückenberichte
-und Release-Nachweise. Es verbindet vorhandene Anforderungen, Änderungen,
-Reviews, KI-Herkunft, Kosten und gegebenenfalls eine SBOM.
+`releaseproof` ist ein frühes Python-CLI und eine GitHub Action für
+Lückenberichte und Release-Nachweise. Es verbindet vorhandene Anforderungen,
+Änderungen, Reviews, KI-Herkunft, Kosten und gegebenenfalls eine SBOM.
 
 ![Quellen und Ergebnisse](docs/overview.svg)
 

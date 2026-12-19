@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-labelledby="title desc">
-  <title id="title">nachweis: vom Repository zum Release-Nachweis</title>
+  <title id="title">ReleaseProof: from repository to release evidence</title>
   <desc id="desc">Anforderungen, Git-Historie, Forge-Reviews, KI-Daten und SBOM gehen in das CLI; es erstellt Lückenberichte und Release-Nachweise, die überprüft werden können.</desc>
   <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#50d4bf"/></marker></defs>
   <rect width="1200" height="500" rx="24" fill="#101d2e"/>
-  <text x="50" y="58" fill="#f3f8fc" font-family="sans-serif" font-size="30" font-weight="700">NACHWEIS  /  Release nachvollziehen</text>
+  <text x="50" y="58" fill="#f3f8fc" font-family="sans-serif" font-size="30" font-weight="700">RELEASEPROOF  /  Release-Nachweis</text>
   <text x="50" y="89" fill="#a9bdcd" font-family="sans-serif" font-size="17">FRÜHER PROTOTYP · CLI und GitHub Action</text>
   <g fill="#1c3045" stroke="#3b6075" stroke-width="2">
     <rect x="50" y="140" width="265" height="100" rx="14"/><rect x="50" y="285" width="265" height="100" rx="14"/><rect x="405" y="205" width="245" height="110" rx="14"/>
     <rect x="750" y="140" width="225" height="100" rx="14"/><rect x="750" y="285" width="225" height="100" rx="14"/><rect x="1020" y="285" width="130" height="100" rx="14"/>
   </g>
   <g font-family="sans-serif" fill="#f3f8fc" font-size="19" font-weight="700">
-    <text x="70" y="176">Repo + Forge</text><text x="70" y="321">Optionale Belege</text><text x="425" y="243">nachweis CLI</text><text x="770" y="176">Lückenbericht</text><text x="770" y="321">Release-Paket</text><text x="1040" y="321">Prüfung</text>
+    <text x="70" y="176">Repo + Forge</text><text x="70" y="321">Optionale Belege</text><text x="425" y="243">ReleaseProof CLI</text><text x="770" y="176">Lückenbericht</text><text x="770" y="321">Release-Paket</text><text x="1040" y="321">Prüfung</text>
   </g>
   <g font-family="sans-serif" fill="#b9cddd" font-size="15">
     <text x="70" y="206">Specs · Git · Reviews</text><text x="70" y="351">KI · Kosten · SBOM</text><text x="425" y="273">zuordnen · auswerten</text><text x="770" y="206">fehlende Angaben</text><text x="770" y="351">Evidence · Annex</text><text x="1040" y="351">verify</text>

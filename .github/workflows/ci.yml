@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Run nachweis gaps via composite action
+      - name: Run ReleaseProof gaps via composite action
         uses: ./
         with:
           command: gaps

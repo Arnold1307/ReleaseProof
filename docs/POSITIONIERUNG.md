@@ -26,7 +26,7 @@ Zulieferern der Finanzbranche.
 | Problem | Nutzen | Beleg heute | Offen | Austauschbar? |
 |---|---|---|---|---|
 | Auditfragen kosten Tage des Suchens | Eine Auditfrage pro Release mit einem Bericht beantworten | Demo (`demo/run_demo.py`), ein Lauf über zwei echte Produktions-Deploys | Zeitersparnis: kein Messwert | Kosli könnte das auch sagen; der Unterschied ist Anforderung plus Person |
-| KI-Code rutscht ungeprüft durch | Änderungen ohne Anforderung oder Freigabe sofort sehen | Echter Lauf: 13 von 13 Änderungen ohne beides; Freigabe-Erkennung an öffentlichen Pull Requests geprüft, auch veraltete Freigaben; GitHub Action läuft in eigener CI (`Arnold1307/nachweis`) | Kein Lauf in einem Team, das Anforderungen und Reviews nutzt | GitLab teilweise, aber nicht über Werkzeuge hinweg |
+| KI-Code rutscht ungeprüft durch | Änderungen ohne Anforderung oder Freigabe sofort sehen | Echter Lauf: 13 von 13 Änderungen ohne beides; Freigabe-Erkennung an öffentlichen Pull Requests geprüft, auch veraltete Freigaben; GitHub Action läuft in eigener CI (`Arnold1307/ReleaseProof`) | Kein Lauf in einem Team, das Anforderungen und Reviews nutzt | GitLab teilweise, aber nicht über Werkzeuge hinweg |
 | KI-Kosten sind eine Sammelrechnung | Token und Listenpreis je Release sehen, auch ohne Gateway | Echtes Release: rund 9 USD Listenpreis aus lokalen Claude-Code-Protokollen | Nicht die Abo-Rechnung; Zuordnung nur über Zeitfenster; nur Claude Code | Gateway-Anbieter nur für Verkehr über ihr Gateway |
 
 **Kein Problem gelöst, deshalb nicht Teil des Angebots:** Wiki, Chat, Kanban, Lerneinheiten.
@@ -36,7 +36,7 @@ Zulieferern der Finanzbranche.
 **Zeitersparnis messen** (je Gesprächspartner, 30 Minuten):
 1. Eine echte Auditfrage der Person wählen, etwa „Wer hat die letzte Änderung an der Zahlungslogik freigegeben, und wofür?“
 2. Stoppen, wie lange die Antwort mit den heutigen Mitteln dauert, und ob sie vollständig ist.
-3. `nachweis gaps` über dasselbe Repo laufen lassen und dieselbe Frage damit beantworten.
+3. `releaseproof gaps` über dasselbe Repo laufen lassen und dieselbe Frage damit beantworten.
 4. Beide Zeiten notieren. Erst ab drei Messungen eine Zahl verwenden.
 
 **Gesprächsleitfaden** (10 bis 15 Gespräche, nicht verkaufen, zuhören):

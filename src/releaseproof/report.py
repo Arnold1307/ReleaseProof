@@ -2,7 +2,7 @@
 
 import textwrap
 
-from nachweis.evidence import Result
+from releaseproof.evidence import Result
 
 
 def _share(part: int, whole: int) -> str:

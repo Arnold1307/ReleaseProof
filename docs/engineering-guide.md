@@ -1,8 +1,8 @@
-# nachweis: Engineering- und Dokumentationsleitfaden
+# ReleaseProof: Engineering- und Dokumentationsleitfaden
 
 ## Zweck und aktueller Stand
 
-nachweis sammelt maschinenlesbare Nachweise aus lokalen Entwicklungs- und CI-Läufen. README dokumentiert die Herkunft der Angaben, die GitHub Action, Grenzen und Entwicklung. [DESIGN](DESIGN.md) und [Positionierung](POSITIONIERUNG.md) ergänzen den fachlichen Kontext. Nachweise sind nur so aussagekräftig wie ihr Ursprung; sie sind kein eigenständiger Qualitäts- oder Sicherheitsbeweis.
+ReleaseProof sammelt maschinenlesbare Belege aus lokalen Entwicklungs- und CI-Läufen. README dokumentiert die Herkunft der Angaben, die GitHub Action, Grenzen und Entwicklung. [DESIGN](DESIGN.md) und [Positionierung](POSITIONIERUNG.md) ergänzen den fachlichen Kontext. Belege sind nur so aussagekräftig wie ihr Ursprung; sie sind kein eigenständiger Qualitäts- oder Sicherheitsbeweis.
 
 ## Repository-Karte
 

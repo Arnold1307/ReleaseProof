@@ -7,9 +7,9 @@ import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from nachweis import provenance, requirements
-from nachweis.gitrepo import Change, Git
-from nachweis.requirements import Approval, Requirement
+from releaseproof import provenance, requirements
+from releaseproof.gitrepo import Change, Git
+from releaseproof.requirements import Approval, Requirement
 
 _TEST_PATH = re.compile(r"(^|/)(tests?|e2e|integration_test)(/|$)|(_test|\.test|\.spec|Test|IT)\.\w+$")
 

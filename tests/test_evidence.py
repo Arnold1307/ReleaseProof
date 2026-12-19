@@ -6,8 +6,8 @@ from pathlib import Path
 import jsonschema
 from helpers import Repo
 
-from nachweis import evidence, forge
-from nachweis.gitrepo import Git
+from releaseproof import evidence, forge
+from releaseproof.gitrepo import Git
 
 SCHEMA = json.loads((Path(__file__).parent / "schemas" / "sdlc-evidence-v1.schema.json").read_text(encoding="utf-8"))
 FACTORY_SPEC = (Path(__file__).parent / "schemas" / "factory-spec-example.md").read_text(encoding="utf-8")

@@ -1,4 +1,4 @@
-# nachweis documentation reviewer
+# ReleaseProof documentation reviewer
 
 Review changes read-only. Read [the engineering guide](../../docs/engineering-guide.md), README, and relevant producer/serializer/tests.
 

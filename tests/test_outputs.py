@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from helpers import Repo
 
-from nachweis import cli, integrity, sbom, vuln
+from releaseproof import cli, integrity, sbom, vuln
 
 CYCLONEDX = {"bomFormat": "CycloneDX", "specVersion": "1.6", "components": [
     {"name": "log4j-core", "version": "2.14.1", "purl": "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1?type=jar",
@@ -155,3 +155,19 @@ def test_gap_report_and_fail_switch(tmp_path, capsys):
 def test_usage_errors_exit_2(tmp_path, capsys):
     assert cli.main(["gaps", "--repo", str(tmp_path), "--out", str(tmp_path / "o")]) == 2
     assert "Fehler:" in capsys.readouterr().err
+
+
+def test_default_database_preserves_legacy_chain(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    legacy = tmp_path / ".nachweis" / "nachweis.db"
+    legacy.parent.mkdir()
+    legacy.touch()
+    advisory = tmp_path / "advisory.json"
+    advisory.write_text("{}", encoding="utf-8")
+
+    assert cli._parser().parse_args(["affected", "--osv", str(advisory)]).db == legacy.relative_to(tmp_path)
+
+    current = tmp_path / ".releaseproof" / "releaseproof.db"
+    current.parent.mkdir()
+    current.touch()
+    assert cli._parser().parse_args(["affected", "--osv", str(advisory)]).db == current.relative_to(tmp_path)

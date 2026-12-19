@@ -1,9 +1,9 @@
 ---
-name: nachweis-documentation-maintenance
-description: Use when documenting nachweis evidence schemas, CLI, GitHub Action, provenance, local demo, or metric interpretation.
+name: releaseproof-documentation-maintenance
+description: Use when documenting ReleaseProof evidence schemas, CLI, GitHub Action, provenance, local demo, or metric interpretation.
 ---
 
-# nachweis documentation maintenance
+# ReleaseProof documentation maintenance
 
 Read [the engineering guide](../../../docs/engineering-guide.md), README, and affected source/tests.
 
