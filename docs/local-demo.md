@@ -1,5 +1,7 @@
 # nachweis: lokale Demo
 
+Architektur, Nachweisgrenzen und Änderungsregeln: [Engineering-Leitfaden](engineering-guide.md).
+
 Die Demo nutzt ausschließlich erfundene Daten und erstellt ein eigenes
 Demo-Repository unter `out/demo`:
 
