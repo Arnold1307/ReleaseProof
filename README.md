@@ -10,7 +10,7 @@ ist nicht als authentifizierter UI-Screenshot dokumentiert. [Details](docs/local
 **Einstieg:** [Einführung](INTRODUCTION.md) · [Architekturbild](docs/overview.svg) · [Entwurf](docs/DESIGN.md) · [Positionierung](docs/POSITIONIERUNG.md)
 
 Für jedes Release belegen: welche Anforderung, wer freigegeben hat, welche KI, was es gekostet hat.
-Stand: früher Prototyp. Privates Repo `Arnold1307/ReleaseProof`; die lokale Suite besteht aus 43 Tests (19.12.2026). Der letzte dokumentierte CI-Lauf unter dem früheren Repository-Namen war grün; noch kein externer Pilot.
+Stand: früher Prototyp. Privates Repo `Arnold1307/ReleaseProof`; die lokale Suite besteht aus 43 Tests (19.12.2026). CI-Lauf 50531722484 unter `Arnold1307/ReleaseProof` war mit 43 Tests und Action-Smoke grün; noch kein externer Pilot.
 
 Positionierung und offene Belege: [docs/POSITIONIERUNG.md](docs/POSITIONIERUNG.md). Vorführung mit
 erfundenen Daten: `python demo/run_demo.py`.
