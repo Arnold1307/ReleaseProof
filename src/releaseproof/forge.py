@@ -4,14 +4,25 @@ An approval counts if the change request was merged and somebody other than its 
 who is not a bot, approved it and did not take that back.
 """
 
+import functools
 import json
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
 
 from releaseproof.requirements import Approval
 
-__all__ = ["Approval", "ForgeError", "GitHub", "GitLab"]
+__all__ = ["Approval", "ForgeError", "GitHub", "GitLab", "from_remote"]
+
+_REMOTE = re.compile(r"^(?:https?://(?:[^@/]+@)?|ssh://(?:[^@/]+@)?|[^@/\s]+@)"
+                     r"(github|gitlab)\.com[:/](.+?)(?:\.git)?/?$")
+
+
+def from_remote(url: str) -> tuple[str, str] | None:
+    """Forge and project of a remote URL; None for self-hosted forges, where guessing would be wrong."""
+    match = _REMOTE.match(url)
+    return (match.group(1), match.group(2)) if match else None
 
 
 class ForgeError(RuntimeError):
@@ -42,9 +53,18 @@ class GitHub:
         self.headers = {"Accept": "application/vnd.github+json", "User-Agent": "ReleaseProof",
                         "Authorization": f"Bearer {token}"}
         self.fetch = fetch
+        self._pulls = functools.cache(lambda sha: _paged(fetch, f"{self.base}/commits/{sha}/pulls", self.headers))
+
+    def request_text(self, sha: str) -> str:
+        """Title and description of the pull request that produced exactly this commit.
+
+        A later release pull request contains the commit too, but its description covers other changes.
+        """
+        return "\n".join(f"{pull['title']}\n{pull.get('body') or ''}" for pull in self._pulls(sha)
+                         if pull.get("merged_at") and pull.get("merge_commit_sha") == sha)
 
     def approval(self, sha: str) -> Approval | None:
-        for pull in _paged(self.fetch, f"{self.base}/commits/{sha}/pulls", self.headers):
+        for pull in self._pulls(sha):
             if not pull.get("merged_at"):
                 continue
             author = (pull.get("user") or {}).get("login")
@@ -65,10 +85,17 @@ class GitLab:
         self.base = f"{api}/projects/{urllib.parse.quote(project, safe='')}"
         self.headers = {"PRIVATE-TOKEN": token, "User-Agent": "ReleaseProof"}
         self.fetch = fetch
+        self._requests = functools.cache(
+            lambda sha: _paged(fetch, f"{self.base}/repository/commits/{sha}/merge_requests", self.headers))
+
+    def request_text(self, sha: str) -> str:
+        """Title and description of the merge request that produced exactly this commit."""
+        return "\n".join(f"{request['title']}\n{request.get('description') or ''}" for request in self._requests(sha)
+                         if request.get("state") == "merged"
+                         and sha in (request.get("merge_commit_sha"), request.get("squash_commit_sha"), request.get("sha")))
 
     def approval(self, sha: str) -> Approval | None:
-        url = f"{self.base}/repository/commits/{sha}/merge_requests"
-        for request in _paged(self.fetch, url, self.headers):
+        for request in self._requests(sha):
             if request.get("state") != "merged":
                 continue
             author = (request.get("author") or {}).get("username")

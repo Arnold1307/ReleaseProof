@@ -14,9 +14,14 @@ args=("$command" --out "$out")
 [ -n "${GITHUB_TOKEN:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ] && args+=(--forge github --slug "$GITHUB_REPOSITORY")
 [ -n "${GITHUB_API_URL:-}" ] && [ -n "${GITHUB_TOKEN:-}" ] && args+=(--api-url "$GITHUB_API_URL")
 
+[ -n "${RELEASEPROOF_APPROVALS:-}" ] && args+=(--approvals "$RELEASEPROOF_APPROVALS")
+[ -n "${RELEASEPROOF_REVIEWS:-}" ] && args+=(--reviews "$RELEASEPROOF_REVIEWS")
+[ -n "${RELEASEPROOF_COSTS:-}" ] && args+=(--costs "$RELEASEPROOF_COSTS")
+
 case "$command" in
   gaps)
-    [ "${RELEASEPROOF_FAIL_ON_GAPS:-false}" = "true" ] && args+=(--fail-on-gaps) ;;
+    [ "${RELEASEPROOF_FAIL_ON_GAPS:-false}" = "true" ] && args+=(--fail-on-gaps)
+    [ -n "${RELEASEPROOF_FAIL_ON:-}" ] && args+=(--fail-on "$RELEASEPROOF_FAIL_ON") ;;
   release)
     args+=(--id "${RELEASEPROOF_RELEASE_ID:?release-id fehlt}" --env "${RELEASEPROOF_ENVIRONMENT:?environment fehlt}")
     [ -n "${RELEASEPROOF_SBOM:-}" ] && args+=(--sbom "$RELEASEPROOF_SBOM")

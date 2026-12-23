@@ -84,7 +84,7 @@ def test_release_bundle_verifies_and_detects_tampering(tmp_path, capsys):
     repo, bom = project(tmp_path)
     assert release(tmp_path, repo, "out", "--sbom", str(bom)) == 0
     bundle = tmp_path / "out"
-    assert {p.name for p in bundle.iterdir()} == {"evidence.json", "annex.json", "report.pdf", "sbom.json", "SHA256SUMS"}
+    assert {p.name for p in bundle.iterdir()} == {"evidence.json", "annex.json", "report.pdf", "report.html", "sbom.json", "SHA256SUMS"}
     assert (bundle / "report.pdf").read_bytes().startswith(b"%PDF-1.4")
 
     assert cli.main(["verify", str(bundle)]) == 0
@@ -148,7 +148,7 @@ def test_gap_report_and_fail_switch(tmp_path, capsys):
     assert cli.main([*base, "--fail-on-gaps"]) == 1
     report = (tmp_path / "g" / "gaps.md").read_text(encoding="utf-8")
     assert "Änderung für Müller" in report
-    assert "Ohne Freigabe durch eine zweite Person: 2 von 2" in report
+    assert "Ohne Freigabe durch eine zweite Person: nicht abgefragt" in report
     assert "nicht abgefragt" in report  # no forge was asked, so say so
 
 
