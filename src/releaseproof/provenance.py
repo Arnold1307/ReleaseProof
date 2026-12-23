@@ -19,7 +19,7 @@ class Provenance:
 _AI_ADDRESS = re.compile(
     r"@(?:anthropic\.com|openai\.com|cursor\.com|cursor\.sh|devin\.ai|aider\.chat)>"
     r"|copilot", re.IGNORECASE)
-_AI_NAME = re.compile(r"^(Claude|GitHub Copilot|Copilot|Cursor|Codex|Gemini|aider|Devin|ChatGPT)\b", re.IGNORECASE)
+_AI_NAME = re.compile(r"^(Claude|GitHub Copilot|Copilot|Cursor|Codex|Gemini|aider|Devin|ChatGPT|ACTOR)\b", re.IGNORECASE)
 _DEPENDENCY_BOTS = re.compile(r"dependabot|renovate|github-actions", re.IGNORECASE)
 
 
@@ -83,5 +83,5 @@ def detect(git: Git, change: Change, traces: dict | None = None) -> list[Provena
         if note:
             found += _from_note(note, sha)
         found += (traces or {}).get(sha, [])
-        found += _from_trailers(git.run("log", "-1", "--format=%B", sha), sha)
+        found += _from_trailers(change.messages[sha], sha)
     return list(dict.fromkeys(found))

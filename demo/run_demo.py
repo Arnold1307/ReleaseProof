@@ -97,18 +97,20 @@ def run(target: Path) -> Path:
               "--trust-trailers", "--approvals", str(approvals), "--sbom", str(bom), "--usage", str(used),
               "--prices", str(ROOT / "prices" / "claude-2026-12-13.json"), "--built-by", "demo",
               "--db", str(target / "releaseproof.db"), "--out", str(bundle)])
-    print("--- 2. Prüfen")
+    print("--- 2. Auditfrage: Wer hat die letzte Änderung am Rabatt freigegeben, und wofür?")
+    cli.main(["audit", "src/rabatt.py", "--repo", str(repo), "--trust-trailers"])
+    print("--- 3. Prüfen")
     cli.main(["verify", str(bundle)])
-    print("--- 3. Jemand löscht die Lücken aus dem Nachweis")
+    print("--- 4. Jemand löscht die Lücken aus dem Nachweis")
     tampered = target / "manipuliert"
     shutil.copytree(bundle, tampered)
     document = json.loads((tampered / "evidence.json").read_text(encoding="utf-8"))
     document["gaps"], document["status"] = [], "complete"
     write(tampered / "evidence.json", document)
     cli.main(["verify", str(tampered)])
-    print("--- 4. Neue Schwachstelle: welche Releases sind betroffen?")
+    print("--- 5. Neue Schwachstelle: welche Releases sind betroffen?")
     cli.main(["affected", "--db", str(target / "releaseproof.db"), "--osv", str(advisory)])
-    print(f"--- Bericht: {bundle / 'report.pdf'}")
+    print(f"--- Bericht: {bundle / 'report.html'}")
     return bundle
 
 
