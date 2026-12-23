@@ -2,8 +2,7 @@
 
 **Lokale Demo:** Es gibt keine Nutzerkonten oder Login-UI.
 `python demo/run_demo.py` erzeugt synthetische Nachweise und ein eigenes
-Demo-Repository unter `out/demo`; die Demo nutzt keine echten Projektdaten und
-ist nicht als authentifizierter UI-Screenshot dokumentiert. [Details](docs/local-demo.md).
+Demo-Repository unter `out/demo`; die Demo nutzt keine echten Projektdaten. [Details](docs/local-demo.md).
 
 ![Datenquellen und Nachweisfluss](docs/overview.svg)
 
@@ -29,6 +28,16 @@ Antwort je Änderung, neueste zuerst: Anforderung, freigebende Person mit Zeitpu
 `--limit` bestimmt die Anzahl (Standard 5), `--json` liefert dieselbe Antwort für andere Werkzeuge. Das
 Projekt liest das Werkzeug aus dem Remote `origin`; bei selbst betriebenen Servern `--slug` und `--api-url`
 angeben. Ohne `--forge` steht dort „nicht abgefragt“, nie „keine“. Umbenannte Dateien verfolgt der Befehl nicht.
+
+## So sieht es aus
+
+![ReleaseProof-Bericht für v1.1.0 mit Anforderung, Freigabe und KI-Vermerk je Änderung](docs/screenshots/bericht.png)
+
+**Der Bericht** zeigt je Änderung Anforderung, Freigabe und KI-Beteiligung. Was nicht abgefragt wurde, steht ausdrücklich dabei.
+
+![ReleaseProof-Demo: Auditfrage, Prüfung und erkannte Manipulation](docs/screenshots/demo.png)
+
+**Die Demo** beantwortet eine Auditfrage, erkennt einen nachträglich veränderten Nachweis und nennt Releases mit einer betroffenen Komponente. Alle Daten sind erfunden.
 
 ## Weitere Befehle
 
@@ -134,6 +143,13 @@ Arten: `requirement`, `approval`, `review`, `test`, mit Komma kombinierbar.
 ```bash
 python -m venv .venv && .venv/bin/pip install -e ".[test]" && .venv/bin/pytest
 ```
+
+## Mitwirken und Sicherheit
+
+- **`main` ist geschützt.** Nur der Inhaber `Arnold1307` kann dort pushen oder Pull Requests mergen. Force-Push und Löschen von `main` sind für alle gesperrt.
+- **Änderungen von anderen** laufen über einen eigenen Branch oder Fork und einen Pull Request. Zuständig für das Review ist laut [CODEOWNERS](.github/CODEOWNERS) der Inhaber.
+- **Keine Geheimnisse ins Repo.** `.env`-Dateien und private Schlüssel sind per `.gitignore` ausgeschlossen; Secret Scanning mit Push Protection ist eingeschaltet.
+- **Sicherheitslücken** bitte vertraulich melden: [SECURITY.md](SECURITY.md).
 
 ## Engineering-Leitfaden und Agenten
 
