@@ -53,10 +53,10 @@ Eine vorhandene Datenbank unter `.nachweis/nachweis.db` wird weiterverwendet, da
 | Angabe | Quelle |
 |---|---|
 | Anforderung | SpecLab `factory-spec/v1`, Spec Kit, OpenSpec, Kiro (aus dem Release-Stand), Jira-CSV (`--jira`) |
-| Bezug Änderung → Anforderung | Trailer `Spec-Ref:`; IDs wie `SPEC-21` auch bei bloßer Nennung; mit `--forge` auch aus Titel und Text des gemergten Pull/Merge Requests |
+| Bezug Änderung → Anforderung | Trailer `Spec-Ref:`; IDs wie `SPEC-21` auch bei bloßer Nennung; mit `--forge` auch aus Titel und Text des gemergten Pull/Merge Requests, nur für den Commit, den er erzeugt hat, und gekennzeichnet |
 | Testbeleg | Testdatei nennt `SPEC-21#AK-1` (bei Spec Kit auch `001-login#FR-001`) |
 | Freigabe der Änderung | GitHub-Review bzw. GitLab-Approval: gemergt, Mensch, nicht Autor |
-| Freigabe der Anforderung | `--approvals` (JSON: `ref`, `version`, `by`, `at`) |
+| Freigabe der Anforderung | `--approvals` (JSON: `ref`, `version`, `by`, `at`). SpecLab liefert die Gate-1-Freigaben unter `GET /api/export/specs/{vid}/approvals` in diesem Format |
 | KI-Herkunft | git-ai (`refs/notes/ai`), Agent Trace (`--traces`), Commit-Trailer |
 | Kosten | `--costs` (JSON wie `ai_usage` in `sdlc-evidence/v1`), z. B. aus einem Gateway |
 | Token ohne Gateway | Claude-Code-Protokolle (`--usage` oder `--claude-logs`), Preise aus `--prices` |
@@ -116,6 +116,7 @@ Arten: `requirement`, `approval`, `review`, `test`, mit Komma kombinierbar.
   änderbar. Im offenen Pull Request zählen nur die Commits, bei Rebase-Merges nur der letzte Commit.
 - Fehlende KI-Vermerke heißen „unbekannt“, nicht „ohne KI“. Trailer sind Selbstauskunft.
 - Bei GitHub zählt nur eine Freigabe auf dem letzten Stand des Pull Requests.
+- Freigaben der Anforderung kommen aus einer Datei. Ob sie aus den Gate-1-Freigaben oder aus den Review-Freigaben in SpecLab stammen, steht in der Datei nicht. Die Quelle bestimmt, wer sie prüft.
 - Die Kostendatei muss zum Zeitraum des Releases passen, sonst zählt ein Eintrag doppelt.
 - Die Prüfsumme der SpecLab-Spec wird übernommen, nicht nachgerechnet.
 - Versionsvergleich nur für punktierte Versionen; alles andere ergibt „unklar“.
