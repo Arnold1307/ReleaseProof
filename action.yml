@@ -5,6 +5,10 @@ inputs:
   from: { description: Stand des vorigen Releases, required: false }
   since: { description: nur Änderungen ab diesem Datum, required: false }
   fail-on-gaps: { description: Job bei Lücken abbrechen, default: "false" }
+  fail-on: { description: "nur bei diesen Lücken abbrechen: requirement, approval, review, test (mit Komma)", required: false }
+  approvals: { description: JSON mit Freigaben der Anforderungen, required: false }
+  reviews: { description: "JSON: Merge-Commit -> Review-Bericht, z. B. vom Prüfstand", required: false }
+  costs: { description: JSON-Liste der KI-Nutzung mit Kosten, required: false }
   release-id: { description: Name des Releases (bei release), required: false }
   environment: { description: "simulated, staging oder production (bei release)", required: false }
   sbom: { description: CycloneDX- oder SPDX-JSON, required: false }
@@ -20,6 +24,10 @@ runs:
         RELEASEPROOF_FROM: ${{ inputs.from }}
         RELEASEPROOF_SINCE: ${{ inputs.since }}
         RELEASEPROOF_FAIL_ON_GAPS: ${{ inputs.fail-on-gaps }}
+        RELEASEPROOF_FAIL_ON: ${{ inputs.fail-on }}
+        RELEASEPROOF_APPROVALS: ${{ inputs.approvals }}
+        RELEASEPROOF_REVIEWS: ${{ inputs.reviews }}
+        RELEASEPROOF_COSTS: ${{ inputs.costs }}
         RELEASEPROOF_RELEASE_ID: ${{ inputs.release-id }}
         RELEASEPROOF_ENVIRONMENT: ${{ inputs.environment }}
         RELEASEPROOF_SBOM: ${{ inputs.sbom }}

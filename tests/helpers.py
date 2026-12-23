@@ -7,6 +7,7 @@ from pathlib import Path
 class Repo:
     def __init__(self, path: Path):
         self.path = Path(path)
+        self.path.mkdir(parents=True, exist_ok=True)
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.name", "Ada Author")
         self.git("config", "user.email", "ada@example.com")

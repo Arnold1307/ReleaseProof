@@ -10,13 +10,29 @@ ist nicht als authentifizierter UI-Screenshot dokumentiert. [Details](docs/local
 **Einstieg:** [Einführung](INTRODUCTION.md) · [Architekturbild](docs/overview.svg) · [Entwurf](docs/DESIGN.md) · [Positionierung](docs/POSITIONIERUNG.md)
 
 Für jedes Release belegen: welche Anforderung, wer freigegeben hat, welche KI, was es gekostet hat.
-Stand: früher Prototyp. Privates Repo `Arnold1307/ReleaseProof`; die lokale Suite besteht aus 43 Tests (19.12.2026). CI-Lauf 50531722484 unter `Arnold1307/ReleaseProof` war mit 43 Tests und Action-Smoke grün; noch kein externer Pilot.
+Stand: früher Prototyp, Version 0.2.0; die lokale Suite besteht aus 75 Tests (23.12.2026). Noch kein externer Pilot.
 
 Positionierung und offene Belege: [docs/POSITIONIERUNG.md](docs/POSITIONIERUNG.md). Vorführung mit
 erfundenen Daten: `python demo/run_demo.py`.
 
+## Die Auditfrage in einem Befehl
+
+„Wer hat die letzte Änderung an der Zahlungslogik freigegeben, und wofür?“
+
 ```bash
 pip install .
+export GITHUB_TOKEN=...
+releaseproof audit src/payment --forge github
+```
+
+Antwort je Änderung, neueste zuerst: Anforderung, freigebende Person mit Zeitpunkt, Autor und beteiligte KI.
+`--limit` bestimmt die Anzahl (Standard 5), `--json` liefert dieselbe Antwort für andere Werkzeuge. Das
+Projekt liest das Werkzeug aus dem Remote `origin`; bei selbst betriebenen Servern `--slug` und `--api-url`
+angeben. Ohne `--forge` steht dort „nicht abgefragt“, nie „keine“. Umbenannte Dateien verfolgt der Befehl nicht.
+
+## Weitere Befehle
+
+```bash
 releaseproof gaps --repo . --since 2026-12-01 --out out --forge github --slug owner/name   # GITHUB_TOKEN
 releaseproof release --id v1.2.0 --from v1.1.0 --env production --sbom bom.json --sign key --out releaseproof/v1.2.0
 releaseproof verify releaseproof/v1.2.0 --allowed-signers signers --identity ci@example.com
@@ -27,7 +43,9 @@ releaseproof usage --repo . --from v1.1.0 --out usage-anna.json
 releaseproof release ... --usage usage-anna.json --usage usage-ben.json --prices prices/claude-2026-12-13.json
 ```
 
-Exit-Codes: 0 in Ordnung, 1 Befund (Lücken mit `--fail-on-gaps`, veränderter Nachweis, betroffenes Release), 2 Fehler.
+`gaps` schreibt `gaps.html` (offline lesbar, filterbar), `gaps.md`, `evidence.json` und `annex.json`.
+
+Exit-Codes: 0 in Ordnung, 1 Befund (Lücken mit `--fail-on` oder `--fail-on-gaps`, veränderter Nachweis, betroffenes Release), 2 Fehler.
 Eine vorhandene Datenbank unter `.nachweis/nachweis.db` wird weiterverwendet, damit die Release-Kette beim Umstieg erhalten bleibt. Neue Datenbanken liegen unter `.releaseproof/releaseproof.db`.
 
 ## Woher die Angaben kommen
@@ -35,7 +53,7 @@ Eine vorhandene Datenbank unter `.nachweis/nachweis.db` wird weiterverwendet, da
 | Angabe | Quelle |
 |---|---|
 | Anforderung | SpecLab `factory-spec/v1`, Spec Kit, OpenSpec, Kiro (aus dem Release-Stand), Jira-CSV (`--jira`) |
-| Bezug Änderung → Anforderung | Trailer `Spec-Ref:`; IDs wie `SPEC-21` auch bei bloßer Nennung |
+| Bezug Änderung → Anforderung | Trailer `Spec-Ref:`; IDs wie `SPEC-21` auch bei bloßer Nennung; mit `--forge` auch aus Titel und Text des gemergten Pull/Merge Requests |
 | Testbeleg | Testdatei nennt `SPEC-21#AK-1` (bei Spec Kit auch `001-login#FR-001`) |
 | Freigabe der Änderung | GitHub-Review bzw. GitLab-Approval: gemergt, Mensch, nicht Autor |
 | Freigabe der Anforderung | `--approvals` (JSON: `ref`, `version`, `by`, `at`) |
@@ -63,8 +81,39 @@ steps:
       fail-on-gaps: "false"
 ```
 
+### Schrittweise einführen
+
+Ein Gate auf alle Lücken blockiert am ersten Tag jede Änderung. Deshalb in dieser Reihenfolge:
+
+1. **Messen:** `gaps` ohne Gate, Bericht im Job-Summary lesen.
+2. **Neue Änderungen brauchen eine Anforderung:** Gate im Pull Request, nur für dessen eigene Commits.
+   Die Art `requirement` meldet auch genannte Anforderungen ohne erfasste Freigabe; die Freigaben kommen
+   aus der Datei in `approvals`.
+3. **Freigabe durch eine zweite Person:** `fail-on: approval` nach dem Merge oder vor dem Release. Im offenen
+   Pull Request geht das nicht, weil nur gemergte Freigaben zählen.
+
+```yaml
+on: pull_request
+# Rechte und checkout wie oben
+  - uses: Arnold1307/ReleaseProof@main
+    with:
+      from: ${{ github.event.pull_request.base.sha }}
+      fail-on: requirement
+      approvals: docs/approvals.json
+```
+
+Merges von Dependabot und Renovate weist der Bericht getrennt aus. Das Gate behandelt sie wie jede andere
+Änderung, weil sich ein Autorname in Git frei setzen lässt. Wer sie ausnehmen will, tut das im Workflow,
+etwa mit `if: github.event.pull_request.user.login != 'dependabot[bot]'`.
+
+Arten: `requirement`, `approval`, `review`, `test`, mit Komma kombinierbar.
+
 ## Grenzen
 
+- Ein unvollständiger Checkout (shallow clone) ist ein Fehler, weil sonst die falsche Änderung genannt würde.
+
+- Steht die Anforderung nur im Pull/Merge Request, weist der Bericht das aus: Dieser Text ist nach dem Merge noch
+  änderbar. Im offenen Pull Request zählen nur die Commits, bei Rebase-Merges nur der letzte Commit.
 - Fehlende KI-Vermerke heißen „unbekannt“, nicht „ohne KI“. Trailer sind Selbstauskunft.
 - Bei GitHub zählt nur eine Freigabe auf dem letzten Stand des Pull Requests.
 - Die Kostendatei muss zum Zeitraum des Releases passen, sonst zählt ein Eintrag doppelt.

@@ -22,4 +22,8 @@ Einstieg ist der Lückenbericht über ein bestehendes Repo, ohne dass das Team e
   sind Selbstauskunft und zählen nur mit `--trust-trailers`.
 - Kosten nur aus einer Kostendatei oder aus gemessenen Token mal hinterlegtem Listenpreis, nie geschätzt.
   Unbekannte Modelle bleiben ohne Preis. Protokoll-Inhalte werden nie gelesen oder exportiert.
+- Anforderungen aus einem Pull/Merge Request zählen nur für den Commit, der daraus entstand, und nur wenn die Commits
+  keine nennen. Sie bleiben als `requirements_from_request` erkennbar, weil der Text nachträglich änderbar ist.
+- Eine nicht abgefragte Quelle heißt „nicht abgefragt“, nicht „keine“. Unvollständige Historie ist ein Fehler.
+- Texte aus Commits werden im HTML-Bericht immer maskiert; der Bericht lädt nichts nach.
 - Ohne Signatur belegt ein Nachweis Unverändertheit, nicht Herkunft.

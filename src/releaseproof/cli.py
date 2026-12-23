@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-from releaseproof import evidence, forge, integrity, report, requirements, sbom, usage, vuln
+from releaseproof import evidence, forge, integrity, page, report, requirements, sbom, usage, vuln
 from releaseproof.gitrepo import Git, GitError
 from releaseproof.store import Store
 
@@ -17,26 +17,42 @@ def _default_database() -> Path:
     return legacy if legacy.is_file() and not current.exists() else current
 
 
+def _kinds(text: str) -> list[str]:
+    kinds = [kind.strip() for kind in text.split(",") if kind.strip()]
+    unknown = [kind for kind in kinds if kind not in report.KINDS]
+    if unknown or not kinds:
+        raise argparse.ArgumentTypeError(f"erlaubt sind {', '.join(report.KINDS)}")
+    return kinds
+
+
+def _positive(text: str) -> int:
+    if not text.isdecimal() or int(text) < 1:
+        raise argparse.ArgumentTypeError("eine ganze Zahl ab 1")
+    return int(text)
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="releaseproof", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
 
-    shared = argparse.ArgumentParser(add_help=False)
-    shared.add_argument("--repo", default=".", type=Path)
-    shared.add_argument("--from", dest="start", help="Stand des vorigen Releases (ausschließlich)")
-    shared.add_argument("--to", default="HEAD")
-    shared.add_argument("--since", help="nur Änderungen ab diesem Datum")
-    shared.add_argument("--out", required=True, type=Path)
-    shared.add_argument("--forge", choices=["github", "gitlab"], help="Freigaben dort abfragen")
-    shared.add_argument("--slug", help="owner/name bzw. Gruppe/Projekt")
-    shared.add_argument("--api-url")
-    shared.add_argument("--trust-trailers", action="store_true",
+    source = argparse.ArgumentParser(add_help=False)
+    source.add_argument("--repo", default=".", type=Path)
+    source.add_argument("--from", dest="start", help="Stand des vorigen Releases (ausschließlich)")
+    source.add_argument("--to", default="HEAD")
+    source.add_argument("--since", help="nur Änderungen ab diesem Datum")
+    source.add_argument("--forge", choices=["github", "gitlab"], help="Freigaben dort abfragen")
+    source.add_argument("--slug", help="owner/name bzw. Gruppe/Projekt; Standard: aus dem Remote origin")
+    source.add_argument("--api-url")
+    source.add_argument("--trust-trailers", action="store_true",
                         help="Approved-by/Reviewed-by aus Commits als Freigabe zählen (Selbstauskunft)")
-    shared.add_argument("--jira", type=Path, help="CSV-Export aus Jira")
-    shared.add_argument("--approvals", type=Path, help="JSON mit Freigaben der Anforderungen")
+    source.add_argument("--jira", type=Path, help="CSV-Export aus Jira")
+    source.add_argument("--approvals", type=Path, help="JSON mit Freigaben der Anforderungen")
+    source.add_argument("--traces", type=Path, help="Agent-Trace-Datei oder -Ordner")
+
+    shared = argparse.ArgumentParser(add_help=False, parents=[source])
+    shared.add_argument("--out", required=True, type=Path)
     shared.add_argument("--reviews", type=Path, help="JSON: Merge-Commit -> Review-Bericht")
     shared.add_argument("--costs", type=Path, help="JSON-Liste der KI-Nutzung mit Kosten")
-    shared.add_argument("--traces", type=Path, help="Agent-Trace-Datei oder -Ordner")
     shared.add_argument("--usage", type=Path, action="append", default=[],
                         help="Export aus 'releaseproof usage', mehrfach für mehrere Entwickler")
     shared.add_argument("--claude-logs", type=Path, help="Claude-Code-Protokolle direkt lesen (~/.claude/projects)")
@@ -47,7 +63,14 @@ def _parser() -> argparse.ArgumentParser:
                         or os.environ.get("GITLAB_USER_LOGIN") or "lokal")
 
     gaps = commands.add_parser("gaps", parents=[shared], help="Lückenbericht für ein bestehendes Repo")
-    gaps.add_argument("--fail-on-gaps", action="store_true")
+    gaps.add_argument("--fail-on-gaps", action="store_true", help="bei jeder Lücke Exit-Code 1")
+    gaps.add_argument("--fail-on", type=_kinds, default=[], metavar="ART[,ART]",
+                      help=f"nur bei diesen Lücken Exit-Code 1: {', '.join(report.KINDS)}")
+
+    audit = commands.add_parser("audit", parents=[source], help="Wer hat die letzten Änderungen hier freigegeben, und wofür?")
+    audit.add_argument("path", help="Datei oder Ordner im Repo")
+    audit.add_argument("--limit", type=_positive, default=5, help="Anzahl Änderungen, neueste zuerst (Standard: 5)")
+    audit.add_argument("--json", action="store_true")
 
     release = commands.add_parser("release", parents=[shared], help="Nachweis für ein Release erzeugen")
     release.add_argument("--id", required=True)
@@ -81,10 +104,12 @@ def _forge(args):
         return None
     variable = "GITHUB_TOKEN" if args.forge == "github" else "GITLAB_TOKEN"
     token = os.environ.get(variable)
-    if not token or not args.slug:
+    known = forge.from_remote(Git(args.repo).remote() or "")
+    slug = args.slug or (known[1] if known and known[0] == args.forge else None)
+    if not token or not slug:
         raise ValueError(f"--forge {args.forge} braucht --slug und die Umgebungsvariable {variable}")
     client = forge.GitHub if args.forge == "github" else forge.GitLab
-    return client(args.slug, token, **({"api": args.api_url} if args.api_url else {}))
+    return client(slug, token, **({"api": args.api_url} if args.api_url else {}))
 
 
 def _json(path: Path | None):
@@ -128,15 +153,42 @@ def _build(args, **extra) -> evidence.Result:
 
 
 def _gaps(args) -> int:
-    result = _build(args, release_id="Lückenbericht", environment="simulated")
+    if "approval" in args.fail_on and not args.forge and not args.trust_trailers:
+        raise ValueError("--fail-on approval braucht --forge, sonst ist jede Freigabe unbekannt")
+    result = _build(args, release_id=report.GAP_REPORT, environment="simulated")
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "gaps.md").write_text(report.markdown(result, bool(args.forge)), encoding="utf-8")
+    (args.out / "gaps.html").write_text(page.html(result, bool(args.forge)), encoding="utf-8")
     (args.out / "evidence.json").write_bytes(_dump(result.evidence))
     (args.out / "annex.json").write_bytes(_dump(result.annex))
     summary = result.annex["summary"]
-    print(f"{summary['changes']} Änderungen, {summary['without_requirement']} ohne Anforderung, "
-          f"{summary['without_approval']} ohne Freigabe. Bericht: {args.out / 'gaps.md'}")
-    return 1 if args.fail_on_gaps and result.evidence["gaps"] else 0
+    approvals = (f"{summary['without_approval']} ohne Freigabe" if result.annex["approvals_checked"]
+                 else "Freigaben nicht abgefragt")
+    print(f"{summary['changes']} Änderungen, {summary['without_requirement']} ohne Anforderung"
+          f"{report.bots(summary)}; {approvals}. Bericht: {args.out / 'gaps.html'}")
+    chosen = {report.KINDS[kind][0] for kind in args.fail_on}
+    blocking = [gap for gap in result.evidence["gaps"] if args.fail_on_gaps or gap["code"] in chosen]
+    if blocking:
+        print(f"Gate: {len(blocking)} Lücken blockieren", file=sys.stderr)
+    return 1 if blocking else 0
+
+
+def _audit(args) -> int:
+    git, path = Git(args.repo), args.path.replace("\\", "/")
+    result = evidence.build(
+        git, args.start, args.to, release_id="Audit", environment="simulated", built_by="lokal", since=args.since,
+        forge=_forge(args), trust_trailers=args.trust_trailers, jira=args.jira, approvals=args.approvals,
+        traces=args.traces, path=path, limit=args.limit)
+    if not result.annex["changes"] and not git.has_path(git.resolve(args.to), path):
+        raise ValueError(f"{path} gibt es in diesem Stand nicht, und keine Änderung im Zeitraum betrifft es")
+    if args.json:
+        sys.stdout.write(_dump({
+            "path": path, "to": result.evidence["release"]["commit_range"]["to"],
+            "approvals_checked": result.annex["approvals_checked"], "requirements": result.annex["requirements"],
+            "changes": list(reversed(result.annex["changes"]))}).decode("utf-8"))
+    else:
+        print("\n".join(report.audit(result, path)))
+    return 0
 
 
 def _release(args) -> int:
@@ -148,6 +200,7 @@ def _release(args) -> int:
         "evidence.json": _dump(result.evidence),
         "annex.json": _dump(result.annex),
         "report.pdf": report.pdf(report.lines(result, bool(args.forge))),
+        "report.html": page.html(result, bool(args.forge)).encode("utf-8"),
     }
     if args.sbom:
         files["sbom.json"] = args.sbom.read_bytes()
@@ -187,8 +240,11 @@ def _affected(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):  # Windows consoles default to cp1252; a commit subject may not fit.
+            stream.reconfigure(errors="replace")
     args = _parser().parse_args(argv)
-    handler = {"gaps": _gaps, "release": _release, "usage": _export, "verify": _verify,
+    handler = {"gaps": _gaps, "audit": _audit, "release": _release, "usage": _export, "verify": _verify,
                "affected": _affected}[args.command]
     try:
         return handler(args)
