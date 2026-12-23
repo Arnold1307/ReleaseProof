@@ -25,3 +25,8 @@ ReleaseProof sammelt maschinenlesbare Belege aus lokalen Entwicklungs- und CI-L�
 
 Nutze die Entwicklungshinweise im README und die vorgesehenen Tests. Prüfe, dass ein Nachweis reproduzierbar aus der angegebenen Quelle stammt und keine vertraulichen Inhalte transportiert. Markdown-Links und `git diff --check` vor Abschluss prüfen.
 
+## Git-Historie und Pull Requests
+
+Für freigegebene Historienbereinigungen gilt die lokale
+[Checkliste](../.agents/skills/git-historienbereinigung/SKILL.md): Zugangsdaten zuerst
+sperren oder rotieren, Referenzen und Sicherungen prüfen und GitHub-PR-Refs gesondert behandeln.
