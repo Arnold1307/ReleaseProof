@@ -1,4 +1,4 @@
-# Entwurf (14.12.2026)
+# Entwurf (14.12.2026, Stand 23.12.2026)
 
 ## Dokumentation
 
@@ -18,6 +18,7 @@ Einstieg ist der Lückenbericht über ein bestehendes Repo, ohne dass das Team e
 
 ## Regeln, die nicht aufgeweicht werden
 - Fehlende Information heißt "unbekannt" oder Lücke, nie "in Ordnung".
+- Trailer werden nach dem Vertrag `docs/trailer-v1.md` aus sdlc-contracts gelesen. Anforderungen aus dem Pull Request zählen nur für den Commit, den er erzeugt hat, und sind gekennzeichnet.
 - Freigabe zählt nur aus der Forge: Mensch, nicht Autor, auf dem letzten Stand. Commit-Trailer
   sind Selbstauskunft und zählen nur mit `--trust-trailers`.
 - Kosten nur aus einer Kostendatei oder aus gemessenen Token mal hinterlegtem Listenpreis, nie geschätzt.
