@@ -23,6 +23,8 @@ und einen passenden Token; die GitHub Action benötigt einen vollständigen
 Checkout und für Reviews `pull-requests: read`. Zum Entwickeln siehe
 [pyproject.toml](pyproject.toml) und den Testabschnitt im README.
 
+Erste sinnvolle Frage im eigenen Repo: `releaseproof audit <Pfad> --forge github`.
+
 ## Ergebnisse richtig lesen
 
 Ein Lückenbericht ist kein Freigabeersatz. Fehlende KI-Herkunft bleibt

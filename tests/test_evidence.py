@@ -6,7 +6,7 @@ from pathlib import Path
 import jsonschema
 from helpers import Repo
 
-from releaseproof import evidence, forge
+from releaseproof import evidence, forge, page, report
 from releaseproof.gitrepo import Git
 
 SCHEMA = json.loads((Path(__file__).parent / "schemas" / "sdlc-evidence-v1.schema.json").read_text(encoding="utf-8"))
@@ -75,6 +75,9 @@ def build(repo, start, **options):
 
 
 class Approves:
+    def request_text(self, sha):
+        return ""
+
     def approval(self, sha):
         return forge.Approval("petra", "2026-12-01T11:00:00Z")
 
@@ -155,6 +158,7 @@ def test_annex_reports_ai_share_and_keeps_unknown_apart(tmp_path):
 
     assert [bool(c["ai"]) for c in annex["changes"]] == [True, False]
     assert annex["summary"] == {"changes": 2, "without_requirement": 2, "without_approval": 2,
+                                "update_bot_without_requirement": 0,
                                 "with_ai_record": 1, "ai_unknown": 1, "cost_eur": None,
                                 "cost_entries_unassigned": 0}
 
@@ -185,3 +189,49 @@ def test_pending_review_does_not_withdraw_an_approval():
     pending = {"user": {"login": "petra", "type": "User"}, "state": "PENDING", "commit_id": "head2"}
 
     assert github([review("petra"), pending]).approval("abc").by == "petra"
+
+
+def test_github_request_text_comes_only_from_the_request_that_made_the_commit():
+    pull = {"number": 1, "merged_at": "2026-12-01T12:00:00Z", "merge_commit_sha": "abc", "title": "SPEC-21 Login",
+            "body": None}
+    release = {**pull, "number": 2, "merge_commit_sha": "def", "title": "Release", "body": "SPEC-99"}
+    closed = {**pull, "number": 3, "merged_at": None, "title": "SPEC-98"}
+    client = forge.GitHub("o/r", "token", fetch=fake_api({"/commits/abc/pulls": [pull, release, closed]}))
+
+    assert client.request_text("abc").strip() == "SPEC-21 Login"
+
+
+def test_gitlab_request_text_accepts_squash_commits():
+    request = {"iid": 4, "state": "merged", "title": "Login", "description": "Spec-Ref: SPEC-21",
+               "merge_commit_sha": None, "squash_commit_sha": "abc", "sha": "head"}
+    client = forge.GitLab("g/p", "token", fetch=fake_api({"/repository/commits/abc/merge_requests": [request]}))
+
+    assert "Spec-Ref: SPEC-21" in client.request_text("abc")
+
+
+class NamesSpec(Approves):
+    def request_text(self, sha):
+        return "Login\n\nSpec-Ref: SPEC-21\nApproved-by: Eve <eve@example.com>"
+
+
+def test_requirement_from_the_pull_request_counts_and_stays_recognisable(tmp_path):
+    repo = Repo(tmp_path)
+    base = repo.commit("base", {"specs/SPEC-21.md": FACTORY_SPEC})
+    repo.commit("Login (#7)")
+    repo.commit("Logout\n\nSpec-Ref: SPEC-21")
+
+    result = build(repo, base, forge=NamesSpec())
+
+    jsonschema.validate(result.evidence, SCHEMA)
+    assert [c["requirements"] for c in result.annex["changes"]] == [["SPEC-21"], ["SPEC-21"]]
+    assert [c["requirements_from_request"] for c in result.annex["changes"]] == [["SPEC-21"], []]
+    assert "nur im Pull/Merge Request" in "\n".join(report.audit(result, "x"))
+    assert "nur im Request" in page.html(result, True)
+
+
+def test_unasked_forge_does_not_link_requirements(tmp_path):
+    repo = Repo(tmp_path)
+    base = repo.commit("base", {"specs/SPEC-21.md": FACTORY_SPEC})
+    repo.commit("Login (#7)")
+
+    assert build(repo, base).annex["summary"]["without_requirement"] == 1

@@ -37,12 +37,12 @@ def _trailers(text: str, key: str) -> list[str]:
     return list(dict.fromkeys(part.strip() for value in values for part in value.split(",") if part.strip()))
 
 
-def _linked(change: Change, specs: dict[str, Requirement]) -> tuple[list[str], list[str]]:
+def _linked(text: str, specs: dict[str, Requirement]) -> tuple[list[str], list[str]]:
     """References of known requirements, and trailer references that match nothing."""
-    declared = _trailers(change.text, "Spec-Ref")
+    declared = _trailers(text, "Spec-Ref")
     # Only identifiers like SPEC-21 or 001-login count when merely mentioned; a name like "export" is a word.
     named = [ref for ref in specs if re.search(r"\d", ref) and "-" in ref
-             and re.search(rf"(?<![\w-]){re.escape(ref)}(?![\w-])", change.text)]
+             and re.search(rf"(?<![\w-]){re.escape(ref)}(?![\w-])", text)]
     known = list(dict.fromkeys([r for r in declared if r in specs] + named))
     return known, [r for r in declared if r not in specs]
 
@@ -67,7 +67,8 @@ def build(git: Git, start: str | None, end: str, *, release_id: str, environment
           since: str | None = None, forge=None, trust_trailers: bool = False, jira: Path | None = None,
           approvals: Path | None = None, reviews: dict | None = None, costs: list | None = None,
           traces: Path | None = None, previous_hash: str | None = None, revision: int = 1,
-          local_usage: dict | None = None) -> Result:
+          local_usage: dict | None = None, path: str | None = None, limit: int | None = None) -> Result:
+    git.require_full_history()
     head = git.resolve(end)
     found = requirements.load(git, head) + (requirements.load_jira(jira) if jira else [])
     if approvals:
@@ -83,10 +84,17 @@ def build(git: Git, start: str | None, end: str, *, release_id: str, environment
             seen_gaps.add((code, subject, reason))
             gaps.append({"code": code, "subject": subject, "reason": reason})
 
+    asked = bool(forge or trust_trailers)
     changes, annex_changes, used = [], [], {}
-    history = git.changes(start, head, since)
+    history = git.changes(start, head, since, path, limit)
     for change in history:
-        refs, unknown = _linked(change, specs)
+        refs, unknown = _linked(change.text, specs)
+        # Many teams name the ticket only in the pull request. That text can still be edited after the merge,
+        # so the annex keeps apart what the commits say and what only the request says.
+        from_request: list[str] = []
+        if forge and not refs:
+            from_request, more = _linked(forge.request_text(change.sha), specs)
+            refs, unknown = from_request, list(dict.fromkeys(unknown + more))
         label = f"{change.sha[:12]} {change.subject}"
         for ref in unknown:
             gap("SPEC_WITHOUT_APPROVAL", change.sha, f"{label}: verweist auf unbekannte Anforderung {ref}")
@@ -98,7 +106,8 @@ def build(git: Git, start: str | None, end: str, *, release_id: str, environment
         if approval is None and trust_trailers:
             approval = _trailer_approval(change)
         if approval is None:
-            gap("MERGE_WITHOUT_HUMAN_APPROVAL", change.sha, f"{label}: keine Freigabe durch eine zweite Person")
+            gap("MERGE_WITHOUT_HUMAN_APPROVAL", change.sha,
+                f"{label}: " + ("keine Freigabe durch eine zweite Person" if asked else "Freigabe nicht abgefragt"))
 
         report = (reviews or {}).get(change.sha)
         if report is None:
@@ -117,7 +126,10 @@ def build(git: Git, start: str | None, end: str, *, release_id: str, environment
         annex_changes.append({
             "commit": change.sha, "subject": change.subject, "author": change.author,
             "committed_at": change.committed_at, "requirements": refs,
+            "requirements_from_request": from_request,
             "approved_by": approval.by if approval else None,
+            "approved_at": approval.at if approval else None,
+            "update_bot": change.update_bot,
             "ai": [asdict(item) for item in ai],
         })
 
@@ -163,6 +175,7 @@ def build(git: Git, start: str | None, end: str, *, release_id: str, environment
         "summary": {
             "changes": len(annex_changes),
             "without_requirement": sum(1 for c in annex_changes if not c["requirements"]),
+            "update_bot_without_requirement": sum(1 for c in annex_changes if c["update_bot"] and not c["requirements"]),
             "without_approval": sum(1 for c in annex_changes if not c["approved_by"]),
             "with_ai_record": with_ai,
             "ai_unknown": len(annex_changes) - with_ai,
@@ -170,6 +183,9 @@ def build(git: Git, start: str | None, end: str, *, release_id: str, environment
             "cost_eur": round(sum(u["cost_eur"] for u in usage), 4) if usage else None,
             "cost_entries_unassigned": len(costs or []) - len(usage),
         },
+        # Without a source for approvals, a missing one is unknown and not a finding about the team.
+        "approvals_checked": asked,
+        "requirements": {ref: spec.title for ref, spec in used.items()},
         "changes": annex_changes,
         "local_ai_usage": local_usage,
     }

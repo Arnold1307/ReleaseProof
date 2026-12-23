@@ -4,9 +4,72 @@ import textwrap
 
 from releaseproof.evidence import Result
 
+GAP_REPORT = "Lückenbericht"
+
+# Name on the command line -> code in sdlc-evidence/v1, heading, what helps.
+KINDS = {
+    "requirement": ("SPEC_WITHOUT_APPROVAL", "Anforderung",
+                    "`Spec-Ref: <Kennung>` in die Commit-Nachricht schreiben und die Freigabe der Anforderung "
+                    "mit `--approvals` übergeben."),
+    "approval": ("MERGE_WITHOUT_HUMAN_APPROVAL", "Freigabe",
+                 "Branch-Schutz mit mindestens einem Review einschalten und veraltete Freigaben bei neuem Push "
+                 "verwerfen. Freigaben mit `--forge` abfragen."),
+    "review": ("MERGE_WITHOUT_REVIEW_REPORT", "Review-Bericht",
+               "Nur nötig, wenn ihr maschinelle Review-Berichte nutzt: mit `--reviews` übergeben."),
+    "test": ("CRITERION_WITHOUT_EVIDENCE", "Testbeleg",
+             "Im Test die Kennung nennen, zum Beispiel als Kommentar `SPEC-21#AK-1`."),
+}
+
 
 def _share(part: int, whole: int) -> str:
     return f"{part} von {whole}"
+
+
+def bots(summary: dict) -> str:
+    count = summary["update_bot_without_requirement"]
+    return f", davon {count} von Update-Bots (Dependabot, Renovate)" if count else ""
+
+
+def models(change: dict) -> str:
+    return ", ".join(sorted({p["model"] if p["model"].startswith(p["tool"]) else f"{p['tool']} ({p['model']})"
+                             for p in change["ai"]})) or "unbekannt"
+
+
+def approval(result: Result, change: dict) -> str:
+    return change["approved_by"] or ("keine" if result.annex["approvals_checked"] else "nicht abgefragt")
+
+
+def _gaps(gaps: list[dict]) -> list[str]:
+    out = []
+    for code, heading, remedy in KINDS.values():
+        found = [gap for gap in gaps if gap["code"] == code]
+        if found:
+            out += ["", f"### {heading} ({len(found)})", f"Was hilft: {remedy}", ""]
+            out += [f"- {gap['reason']}" for gap in found]
+    return out
+
+
+def audit(result: Result, path: str) -> list[str]:
+    """Answers 'who approved the last changes here, and what for?', newest first."""
+    changes = list(reversed(result.annex["changes"]))
+    titles = result.annex["requirements"]
+    head = result.evidence["release"]["commit_range"]["to"][:12]
+    if not changes:
+        return [f"{path}: keine Änderung im gewählten Zeitraum (Stand {head})"]
+    out = [f"{path}: {len(changes)} Änderung{'en' if len(changes) > 1 else ''}, neueste zuerst (Stand {head})"]
+    for change in changes:
+        why = ", ".join(f"{ref} {titles[ref]}" if titles[ref] != ref else ref for ref in change["requirements"])
+        if change["requirements_from_request"]:
+            why += " (nur im Pull/Merge Request genannt)"
+        when = f" am {change['approved_at']}" if change["approved_at"] else ""
+        out += ["", f"{change['committed_at'][:10]}  {change['subject']}  ({change['commit'][:12]})",
+                f"  Anforderung: {why or 'keine genannt'}",
+                f"  Freigabe:    {approval(result, change)}{when}",
+                f"  Autor:       {change['author']}",
+                f"  KI:          {models(change)}"]
+    if not result.annex["approvals_checked"]:
+        out += ["", "Freigaben wurden nicht abgefragt. Mit --forge github oder --forge gitlab nachholen."]
+    return out
 
 
 def _usage(local: dict | None) -> list[str]:
@@ -33,17 +96,20 @@ def lines(result: Result, forge_asked: bool) -> list[str]:
     document, summary = result.evidence, result.annex["summary"]
     release = document["release"]
     total = summary["changes"]
+    gap_report = release["id"] == GAP_REPORT
+    where = "" if gap_report else f"Umgebung: {release['environment']} · "
     out = [
-        f"# Nachweis {release['id']} (Revision {release['revision']})",
+        f"# {GAP_REPORT}" if gap_report else f"# Nachweis {release['id']} (Revision {release['revision']})",
         "",
-        f"Stand: {release['built_at']} · Umgebung: {release['environment']} · erstellt von {release['built_by']}",
+        f"Stand: {release['built_at']} · {where}erstellt von {release['built_by']}",
         f"Commits: {release['commit_range']['from'][:12]} bis {release['commit_range']['to'][:12]}",
         f"Status: {'vollständig' if document['status'] == 'complete' else 'mit Lücken'}",
         "",
         "## Zusammenfassung",
         f"- Änderungen: {total}",
-        f"- Ohne Anforderung: {_share(summary['without_requirement'], total)}",
-        f"- Ohne Freigabe durch eine zweite Person: {_share(summary['without_approval'], total)}",
+        f"- Ohne Anforderung: {_share(summary['without_requirement'], total)}{bots(summary)}",
+        "- Ohne Freigabe durch eine zweite Person: " + (
+            _share(summary["without_approval"], total) if result.annex["approvals_checked"] else "nicht abgefragt"),
         f"- Mit KI-Vermerk: {_share(summary['with_ai_record'], total)}; bei den übrigen ist es unbekannt",
         "- KI-Kosten laut Kostendatei: " + ("nicht erfasst" if summary["cost_eur"] is None else f"{summary['cost_eur']:.2f} EUR"),
     ]
@@ -54,12 +120,11 @@ def lines(result: Result, forge_asked: bool) -> list[str]:
     out += _usage(result.annex.get("local_ai_usage"))
     out += ["", "## Änderungen"]
     for change in result.annex["changes"]:
-        ai = ", ".join(sorted({p["model"] if p["model"].startswith(p["tool"]) else f"{p['tool']} ({p['model']})"
-                               for p in change["ai"]})) or "unbekannt"
+        ai = models(change)
         out += [
             f"- {change['commit'][:12]} {change['subject']}",
             f"  Anforderung: {', '.join(change['requirements']) or 'keine'} · "
-            f"Freigabe: {change['approved_by'] or 'keine'} · KI: {ai}",
+            f"Freigabe: {approval(result, change)} · KI: {ai}",
         ]
     if document["specs"]:
         out += ["", "## Anforderungen"]
@@ -69,7 +134,7 @@ def lines(result: Result, forge_asked: bool) -> list[str]:
             out.append(f"- {spec['ref']} v{spec['version']}: Freigabe {by}; "
                        f"Testbeleg für {_share(proven, len(spec['criteria']))} Kriterien")
     out += ["", f"## Lücken ({len(document['gaps'])})"]
-    out += [f"- {g['code']}: {g['reason']}" for g in document["gaps"]] or ["- keine"]
+    out += _gaps(document["gaps"]) or ["- keine"]
     out += ["", f"Prüfsumme: {document['integrity']['hash']}"]
     return out
 
