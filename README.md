@@ -117,6 +117,34 @@ etwa mit `if: github.event.pull_request.user.login != 'dependabot[bot]'`.
 
 Arten: `requirement`, `approval`, `review`, `test`, mit Komma kombinierbar.
 
+### Release-Bundle mit GitHub-Attestation
+
+Bei `command: release` signiert `attest: "true"` die Datei `SHA256SUMS` mit einer GitHub-Artefaktattestation.
+Die Attestation bindet alle Dateien des Bundles an den Workflow-Lauf, der sie erzeugt hat. Sie braucht Rechte,
+die nur der Aufrufer-Job setzen kann:
+
+```yaml
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+steps:
+  - uses: actions/checkout@v7
+    with:
+      fetch-depth: 0
+  - uses: Arnold1307/ReleaseProof@main
+    with:
+      command: release
+      release-id: v1.2.0
+      environment: production
+      attest: "true"
+```
+
+Prüfen lässt sich das mit `gh attestation verify releaseproof-out/SHA256SUMS --repo <owner>/<name>`. Die
+Attestation belegt, welcher Workflow-Lauf das Bundle erzeugt hat. Sie belegt nicht, dass die Anforderungen
+stimmen oder dass ein Build-Artefakt aus diesem Commit stammt.
+
 ## Grenzen
 
 - Ein unvollständiger Checkout (shallow clone) ist ein Fehler, weil sonst die falsche Änderung genannt würde.
@@ -136,6 +164,9 @@ Arten: `requirement`, `approval`, `review`, `test`, mit Komma kombinierbar.
 - Fast Mode, US-Inferenz und Websuche haben eigene Preise; ohne passenden Eintrag bleiben sie außen vor
   (US-Aufschlag und Websuche werden gar nicht berechnet).
 - Ohne `--sign` belegt ein Nachweis Unverändertheit, nicht Herkunft.
+- `attestation.intoto.json` ist ein in-toto-Statement (v1): Subjekte sind die Dateien des Bundles mit SHA-256,
+  Prädikat ist der Evidenz-Hash. `verify` prüft, dass es zu den Dateien passt. Es ist ein Eigenformat für
+  dieses Bundle und keine von GitHub gesigneten Build-Provenienz; die Build-Herkunft eines Artefakts belegt es nicht.
 - Die Verkettung braucht eine aufbewahrte Datenbank; in CI ist sie sonst leer.
 
 ## Entwickeln
