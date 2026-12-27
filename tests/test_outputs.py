@@ -1,5 +1,6 @@
 """Bundle, signature, database, SBOM queries and the command line."""
 
+import hashlib
 import json
 import shutil
 import subprocess
@@ -84,7 +85,8 @@ def test_release_bundle_verifies_and_detects_tampering(tmp_path, capsys):
     repo, bom = project(tmp_path)
     assert release(tmp_path, repo, "out", "--sbom", str(bom)) == 0
     bundle = tmp_path / "out"
-    assert {p.name for p in bundle.iterdir()} == {"evidence.json", "annex.json", "report.pdf", "report.html", "sbom.json", "SHA256SUMS"}
+    assert {p.name for p in bundle.iterdir()} == {"evidence.json", "annex.json", "report.pdf", "report.html", "sbom.json",
+                                                  "SHA256SUMS", "attestation.intoto.json"}
     assert (bundle / "report.pdf").read_bytes().startswith(b"%PDF-1.4")
 
     assert cli.main(["verify", str(bundle)]) == 0
@@ -94,6 +96,23 @@ def test_release_bundle_verifies_and_detects_tampering(tmp_path, capsys):
     document["gaps"] = []
     (bundle / "evidence.json").write_text(json.dumps(document), encoding="utf-8")
     assert cli.main(["verify", str(bundle)]) == 1
+
+
+def test_statement_catches_a_file_replaced_with_resealed_checksums(tmp_path, capsys):
+    repo, bom = project(tmp_path)
+    assert release(tmp_path, repo, "out", "--sbom", str(bom)) == 0
+    bundle = tmp_path / "out"
+    capsys.readouterr()
+
+    # An attacker who also rewrites SHA256SUMS passes the checksum test; the in-toto subject must still fail.
+    (bundle / "sbom.json").write_bytes(b'{"bomFormat": "CycloneDX", "components": []}')
+    new_digest = hashlib.sha256((bundle / "sbom.json").read_bytes()).hexdigest()
+    lines = [f"{new_digest}  sbom.json" if line.endswith("  sbom.json") else line
+             for line in (bundle / "SHA256SUMS").read_text(encoding="utf-8").splitlines()]
+    (bundle / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    assert cli.main(["verify", str(bundle)]) == 1
+    assert "passt nicht zum Herkunftsnachweis" in capsys.readouterr().out
 
 
 def test_releases_are_chained_and_rebuilds_get_a_new_revision(tmp_path):
