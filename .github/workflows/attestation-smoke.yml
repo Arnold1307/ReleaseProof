@@ -1,0 +1,36 @@
+name: Attestation smoke test
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: read
+  id-token: write
+  attestations: write
+
+jobs:
+  attest:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Create and attest a simulated release
+        uses: ./
+        with:
+          command: release
+          release-id: attestation-smoke
+          environment: simulated
+          attest: "true"
+      - name: Verify bundle and GitHub attestation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd releaseproof-out && sha256sum -c SHA256SUMS)
+          gh attestation verify releaseproof-out/SHA256SUMS --repo "$GITHUB_REPOSITORY"
