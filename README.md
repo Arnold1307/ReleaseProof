@@ -9,7 +9,7 @@ Demo-Repository unter `out/demo`; die Demo nutzt keine echten Projektdaten. [Det
 **Einstieg:** [Einführung](INTRODUCTION.md) · [Architekturbild](docs/overview.svg) · [Entwurf](docs/DESIGN.md) · [Positionierung](docs/POSITIONIERUNG.md)
 
 Für jedes Release belegen: welche Anforderung, wer freigegeben hat, welche KI, was es gekostet hat.
-Stand: früher Prototyp, Version 0.2.0; die lokale Suite besteht aus 75 Tests (23.12.2026). Noch kein externer Pilot.
+Stand: früher Prototyp, Version 0.2.0; die lokale Suite besteht aus 76 Tests (29.12.2026). Noch kein externer Pilot.
 
 Positionierung und offene Belege: [docs/POSITIONIERUNG.md](docs/POSITIONIERUNG.md). Vorführung mit
 erfundenen Daten: `python demo/run_demo.py`.
